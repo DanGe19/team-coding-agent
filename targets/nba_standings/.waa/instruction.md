@@ -2,11 +2,11 @@
 
 Build a basketball league standings tracker with Node.js, Express and plain browser JavaScript (no frontend framework, no build step). Serve `public/` statically so `GET /` returns `public/index.html`. Server in `index.js` on port 3000; `index.js` must export the Express app and only call `listen` when run directly. Separate HTML, CSS and JS files under `public/`.
 
-The league has 30 fixed teams in two conferences (East, West) and six divisions. Users record game results and player stat lines; the app computes standings, streaks, averages and an injury report. All data lives in memory; `data/sample_season.json` (provided, read-only) contains a sample season that can be imported.
+The league has 30 fixed teams in two conferences (East, West) and six divisions. Users record game results and player stat lines; the app computes standings, streaks, averages and an injury report. All data lives in memory. `data/teams.json` (small) holds the 30 teams. `data/sample_season.json` (provided, read-only, **about 1,000 lines / 190 KB — do not read it with fs.read; load it in code with `require('./data/sample_season.json')` or `fs.readFileSync` + `JSON.parse`**) contains a sample season that can be imported. Its shape is `{ teams: [...], players: [{id, name, teamId, position, number, injury}], games: [{id, date, homeTeam, awayTeam, homeScore, awayScore}], stats: [{gameId, playerId, points, rebounds, assists}] }`.
 
 ## Data
 
-**Team** (fixed; load the 30 teams from `data/sample_season.json` → `teams` at startup; they are never created or deleted): `id` (3-letter code, e.g. `"BOS"`), `name`, `conference` (`"East"|"West"`), `division`.
+**Team** (fixed; load the 30 teams from `data/teams.json` at startup; they are never created or deleted): `id` (3-letter code, e.g. `"BOS"`), `name`, `conference` (`"East"|"West"`), `division`.
 
 **Game**: `id` (integer from 1), `date` (`YYYY-MM-DD`), `homeTeam`, `awayTeam` (team ids), `homeScore`, `awayScore` (non-negative integers, never equal).
 

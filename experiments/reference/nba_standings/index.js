@@ -9,7 +9,7 @@ const STATUSES = ['healthy', 'day-to-day', 'out'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const db = { teams: [], games: [], players: [], stats: [], nextGame: 1, nextPlayer: 1 };
-db.teams = JSON.parse(fs.readFileSync(SAMPLE_PATH, 'utf8')).teams;
+db.teams = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'teams.json'), 'utf8'));
 const teamIds = () => db.teams.map(t => t.id);
 
 // ----------------------------------------------------------------- computed

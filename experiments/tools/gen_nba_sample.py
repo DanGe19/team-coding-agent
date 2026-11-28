@@ -72,7 +72,12 @@ for g in games:
 data = {"teams": [dict(zip(("id","name","conference","division"), t)) for t in TEAMS],
         "players": players, "games": games, "stats": stats}
 out = Path(__file__).resolve().parents[2] / "targets" / "nba_standings" / "data" / "sample_season.json"
-out.write_text(json.dumps(data, indent=1))
+def compact(d):  # one record per line: ~1k lines instead of ~8k, cheaper if an agent reads it anyway
+    rows = lambda xs: ",\n".join(json.dumps(x) for x in xs)
+    return ('{\n"teams": ' + json.dumps(d["teams"]) + ',\n"players": [\n' + rows(d["players"]) +
+            '\n],\n"games": [\n' + rows(d["games"]) + '\n],\n"stats": [\n' + rows(d["stats"]) + '\n]\n}\n')
+out.write_text(compact(data))
+(out.parent / "teams.json").write_text(json.dumps(data["teams"], indent=1))
 print(f"wrote {out.name}: {len(games)} games, {len(players)} players, {len(stats)} stat lines")
 
 # ---------------- expected standings (independent implementation) ----------------

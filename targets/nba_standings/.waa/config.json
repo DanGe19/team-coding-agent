@@ -12,6 +12,7 @@
         "data/sample_season.json",
         "tests/api.test.js",
         "tests/ui.test.js",
-        "jest.config.js"
+        "jest.config.js",
+        "data/teams.json"
     ]
 }

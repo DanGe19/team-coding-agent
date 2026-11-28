@@ -83,6 +83,7 @@ class BedrockLanguageModel(LanguageModel):
         self.temperature = 0.0
         self.max_tokens = 6000
         self.usage = Usage(model_name, pricing)
+        self._last_latency_ms = 0.0
 
         self.api_key = api_key or os.getenv("AWS_BEARER_TOKEN_BEDROCK")
         if not self.api_key:
@@ -136,14 +137,12 @@ class BedrockLanguageModel(LanguageModel):
             if system:
                 request["system"] = system
             request["inferenceConfig"]["stopSequences"] = ["</tool_call>"]
-            t0 = time.time()
-            response = self.client.converse(**request)
-            latency_ms = (time.time() - t0) * 1000
+            response = self._converse_with_backoff(request)
             u = response.get("usage", {}) or {}
             self.usage.record(
                 int(u.get("inputTokens", 0)),
                 int(u.get("outputTokens", 0)),
-                float(response.get("metrics", {}).get("latencyMs", latency_ms)),
+                float(response.get("metrics", {}).get("latencyMs", self._last_latency_ms)),
             )
             text = "".join(
                 block["text"] for block in response["output"]["message"]["content"]
@@ -155,6 +154,29 @@ class BedrockLanguageModel(LanguageModel):
             return text
         except Exception as e:
             raise RuntimeError(f"Bedrock API error: {str(e)}")
+
+    # Throttling (per-minute limits) is common when several roles run back to back.
+    # Retry with exponential backoff; a daily-quota message is not retried.
+    MAX_RETRIES = 6
+    BASE_DELAY_S = 5.0
+
+    def _converse_with_backoff(self, request):
+        delay = self.BASE_DELAY_S
+        for attempt in range(self.MAX_RETRIES + 1):
+            t0 = time.time()
+            try:
+                resp = self.client.converse(**request)
+                self._last_latency_ms = (time.time() - t0) * 1000
+                return resp
+            except Exception as e:  # botocore ClientError and friends
+                msg = str(e)
+                code = getattr(e, "response", {}).get("Error", {}).get("Code", "") if hasattr(e, "response") else ""
+                retryable = code in ("ThrottlingException", "TooManyRequestsException", "ServiceUnavailableException",
+                                     "ModelNotReadyException", "InternalServerException") or "Throttling" in msg
+                if "per day" in msg or not retryable or attempt == self.MAX_RETRIES:
+                    raise
+                time.sleep(delay)
+                delay = min(delay * 2, 120.0)
 
 
 class MockLanguageModel(LanguageModel):
