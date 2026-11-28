@@ -22,3 +22,60 @@
 [11:45:27] === pixel_board__team__r2 ===
 [11:53:42]   -> visible 8/0 hidden 15/0 tokens=866908 cost~$2.804412 rejects=0 484.9s
 [11:53:42] all done
+[12:14:06] WARNING: AWS_BEARER_TOKEN_BEDROCK is not set; real runs will fail
+[12:14:06] 8 runs planned, 0 already done
+[12:14:06] === park_waits__baseline__r1 ===
+[12:14:07] no index.js; cannot start server
+[12:19:07] playwright failed: Command '['npx', 'playwright', 'test', 'tests/ui.test.js', '--reporter=json']' timed out after 300 seconds
+[13:03:01] playwright failed: Command '['npx', 'playwright', 'test', 'tests/hidden/ui.test.js', '--reporter=json']' timed out after 300 seconds
+[13:08:01] jest failed: Command '['npx', 'jest', 'tests/api.test.js', '--json', '--outputFile=/Users/chenjingyang/machine_programming/team-coding-agent/experiments/runs/park_waits__baseline__r1/.waa/jest_report_visible.json', '--forceExit']' timed out after 300 seconds
+[13:13:01] jest failed: Command '['npx', 'jest', 'tests/hidden/api.test.js', '--json', '--outputFile=/Users/chenjingyang/machine_programming/team-coding-agent/experiments/runs/park_waits__baseline__r1/.waa/jest_report_hidden.json', '--forceExit']' timed out after 300 seconds
+[13:13:01]   -> visible 0/-2 hidden 0/-2 tokens=0 cost~$0.0 rejects=0 0.1s
+[13:13:01] === park_waits__baseline__r2 ===
+[13:13:03] no index.js; cannot start server
+[13:18:03] playwright failed: Command '['npx', 'playwright', 'test', 'tests/ui.test.js', '--reporter=json']' timed out after 300 seconds
+[13:23:03] playwright failed: Command '['npx', 'playwright', 'test', 'tests/hidden/ui.test.js', '--reporter=json']' timed out after 300 seconds
+[13:28:03] jest failed: Command '['npx', 'jest', 'tests/api.test.js', '--json', '--outputFile=/Users/chenjingyang/machine_programming/team-coding-agent/experiments/runs/park_waits__baseline__r2/.waa/jest_report_visible.json', '--forceExit']' timed out after 300 seconds
+[13:33:03] jest failed: Command '['npx', 'jest', 'tests/hidden/api.test.js', '--json', '--outputFile=/Users/chenjingyang/machine_programming/team-coding-agent/experiments/runs/park_waits__baseline__r2/.waa/jest_report_hidden.json', '--forceExit']' timed out after 300 seconds
+[13:33:03]   -> visible 0/-2 hidden 0/-2 tokens=0 cost~$0.0 rejects=0 0.1s
+[13:33:03] === park_waits__team__r1 ===
+[13:33:05] no index.js; cannot start server
+[13:45:14] playwright failed: Command '['npx', 'playwright', 'test', 'tests/ui.test.js', '--reporter=json']' timed out after 300 seconds
+[13:50:14] playwright failed: Command '['npx', 'playwright', 'test', 'tests/hidden/ui.test.js', '--reporter=json']' timed out after 300 seconds
+[13:55:14] jest failed: Command '['npx', 'jest', 'tests/api.test.js', '--json', '--outputFile=/Users/chenjingyang/machine_programming/team-coding-agent/experiments/runs/park_waits__team__r1/.waa/jest_report_visible.json', '--forceExit']' timed out after 300 seconds
+[14:00:14] jest failed: Command '['npx', 'jest', 'tests/hidden/api.test.js', '--json', '--outputFile=/Users/chenjingyang/machine_programming/team-coding-agent/experiments/runs/park_waits__team__r1/.waa/jest_report_hidden.json', '--forceExit']' timed out after 300 seconds
+[14:00:14]   -> visible 0/-2 hidden 0/-2 tokens=0 cost~$0.0 rejects=0 0.1s
+[14:00:14] === park_waits__team__r2 ===
+[14:00:16] no index.js; cannot start server
+[14:05:16] playwright failed: Command '['npx', 'playwright', 'test', 'tests/ui.test.js', '--reporter=json']' timed out after 300 seconds
+[14:10:16] playwright failed: Command '['npx', 'playwright', 'test', 'tests/hidden/ui.test.js', '--reporter=json']' timed out after 300 seconds
+[14:15:16] jest failed: Command '['npx', 'jest', 'tests/api.test.js', '--json', '--outputFile=/Users/chenjingyang/machine_programming/team-coding-agent/experiments/runs/park_waits__team__r2/.waa/jest_report_visible.json', '--forceExit']' timed out after 300 seconds
+[14:20:16] jest failed: Command '['npx', 'jest', 'tests/hidden/api.test.js', '--json', '--outputFile=/Users/chenjingyang/machine_programming/team-coding-agent/experiments/runs/park_waits__team__r2/.waa/jest_report_hidden.json', '--forceExit']' timed out after 300 seconds
+[14:20:16]   -> visible 0/-2 hidden 0/-2 tokens=0 cost~$0.0 rejects=0 0.1s
+[14:20:16] === nba_standings__baseline__r1 ===
+[14:20:17] no index.js; cannot start server
+[14:25:17] playwright failed: Command '['npx', 'playwright', 'test', 'tests/ui.test.js', '--reporter=json']' timed out after 300 seconds
+[14:30:18] playwright failed: Command '['npx', 'playwright', 'test', 'tests/hidden/ui.test.js', '--reporter=json']' timed out after 300 seconds
+[14:35:18] jest failed: Command '['npx', 'jest', 'tests/api.test.js', '--json', '--outputFile=/Users/chenjingyang/machine_programming/team-coding-agent/experiments/runs/nba_standings__baseline__r1/.waa/jest_report_visible.json', '--forceExit']' timed out after 300 seconds
+[14:40:18] jest failed: Command '['npx', 'jest', 'tests/hidden/api.test.js', '--json', '--outputFile=/Users/chenjingyang/machine_programming/team-coding-agent/experiments/runs/nba_standings__baseline__r1/.waa/jest_report_hidden.json', '--forceExit']' timed out after 300 seconds
+[14:40:18]   -> visible 0/-2 hidden 0/-2 tokens=0 cost~$0.0 rejects=0 0.1s
+[14:40:18] === nba_standings__baseline__r2 ===
+[14:40:19] no index.js; cannot start server
+[14:43:44] 8 runs planned, 0 already done
+[14:43:44] === park_waits__baseline__r1 ===
+[14:47:01]   -> visible 8/0 hidden 15/2 tokens=674787 cost~$2.227185 rejects=0 171.9s
+[14:47:01] === park_waits__baseline__r2 ===
+[14:49:41]   -> visible 8/0 hidden 16/1 tokens=727556 cost~$2.392644 rejects=0 141.4s
+[14:49:41] === park_waits__team__r1 ===
+[14:54:45]   -> visible 8/0 hidden 15/2 tokens=1475233 cost~$4.666779 rejects=0 281.3s
+[14:54:45] === park_waits__team__r2 ===
+[14:59:32]   -> visible 8/0 hidden 15/2 tokens=1076949 cost~$3.522207 rejects=0 256.2s
+[14:59:32] === nba_standings__baseline__r1 ===
+[15:03:56]   -> visible 8/0 hidden 15/4 tokens=2841484 cost~$8.79456 rejects=0 200.7s
+[15:03:56] === nba_standings__baseline__r2 ===
+[15:07:47]   -> visible 8/0 hidden 15/4 tokens=2821544 cost~$8.704836 rejects=0 170.1s
+[15:07:47] === nba_standings__team__r1 ===
+[15:09:19]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[15:09:19] === nba_standings__team__r2 ===
+[15:09:25]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[15:09:25] all done

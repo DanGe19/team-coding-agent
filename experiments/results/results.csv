@@ -9,3 +9,16 @@ pixel_board__baseline__r1,pixel_board,baseline,1,2026-11-23T11:35:58,done,136.0,
 pixel_board__baseline__r2,pixel_board,baseline,2,2026-11-23T11:38:26,done,124.6,0,8,0,14,1,33,721852,13028,734880,2.360976,32,0,0,0,0,
 pixel_board__team__r1,pixel_board,team,1,2026-11-23T11:40:41,done,275.2,0,8,0,15,0,83,764149,16048,780197,2.533167,74,1,4,0,4,
 pixel_board__team__r2,pixel_board,team,2,2026-11-23T11:45:27,done,484.9,0,8,0,15,0,89,849934,16974,866908,2.804412,80,4,4,0,4,
+park_waits__baseline__r1,park_waits,baseline,1,2026-11-28T12:14:06,done,0.1,1,0,-2,0,-2,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; 
+park_waits__baseline__r2,park_waits,baseline,2,2026-11-28T13:13:01,done,0.1,1,0,-2,0,-2,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; 
+park_waits__team__r1,park_waits,team,1,2026-11-28T13:33:03,done,0.1,1,0,-2,0,-2,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; 
+park_waits__team__r2,park_waits,team,2,2026-11-28T14:00:14,done,0.1,1,0,-2,0,-2,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; 
+nba_standings__baseline__r1,nba_standings,baseline,1,2026-11-28T14:20:16,done,0.1,1,0,-2,0,-2,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; 
+park_waits__baseline__r1,park_waits,baseline,1,2026-11-28T14:43:44,done,171.9,0,8,0,15,2,30,657885,16902,674787,2.227185,28,0,0,0,0,
+park_waits__baseline__r2,park_waits,baseline,2,2026-11-28T14:47:01,done,141.4,0,8,0,16,1,31,710058,17498,727556,2.392644,29,0,0,0,0,
+park_waits__team__r1,park_waits,team,1,2026-11-28T14:49:41,done,281.3,0,8,0,15,2,115,1455143,20090,1475233,4.666779,106,0,4,0,4,
+park_waits__team__r2,park_waits,team,2,2026-11-28T14:54:45,done,256.2,0,8,0,15,2,79,1052669,24280,1076949,3.522207,71,0,3,0,3,
+nba_standings__baseline__r1,nba_standings,baseline,1,2026-11-28T14:59:32,done,200.7,0,8,0,15,4,32,2818975,22509,2841484,8.79456,30,0,0,0,0,
+nba_standings__baseline__r2,nba_standings,baseline,2,2026-11-28T15:03:56,done,170.1,0,8,0,15,4,31,2801527,20017,2821544,8.704836,30,0,0,0,0,
+nba_standings__team__r1,nba_standings,team,1,2026-11-28T15:07:47,failed,91.2,1,,,,,16,907329,8186,915515,2.844777,15,0,4,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+nba_standings__team__r2,nba_standings,team,2,2026-11-28T15:09:19,failed,4.8,1,,,,,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
