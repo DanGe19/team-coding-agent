@@ -92,6 +92,7 @@ Outputs: `.waa/logs/<role>_t<task>_r<round>.log`, `.waa/team_summary.json`, `.wa
 | park_waits | new | 5 api + 3 ui | 10 api + 7 ui in experiments/hidden_tests/park_waits |
 | nba_standings | new | 5 api + 3 ui | 12 api + 7 ui in experiments/hidden_tests/nba_standings |
 | pixel_board | new | 5 api + 3 ui | 8 api + 7 ui in experiments/hidden_tests/pixel_board |
+| room_booking | new | 5 api + 3 ui | 36 api + 7 ui in experiments/hidden_tests/room_booking |
 
 What each new task stresses: kanban = CRUD + ordering invariants; park_waits = tick-based
 state machine + map/visual layout; nba_standings = derived statistics + tie-break rules;

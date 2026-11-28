@@ -23,6 +23,7 @@ and hidden API test passes against it.
 | park_waits | new | tick-based simulation, seeded randomness, map layout | 5 api + 3 ui | 10 api + 7 ui |
 | nba_standings | new | derived statistics, tie-break rules, deletions roll back | 5 api + 3 ui | 12 api + 7 ui |
 | pixel_board | new | undo/redo history, flood fill, pixel geometry | 5 api + 3 ui | 8 api + 7 ui |
+| room_booking | new | **ten interacting rules** (grid, overlap, capacity, user double-booking, quota, blackouts, updates, cancel, recurring series, error precedence) | 5 api + 3 ui | 36 api + 7 ui |
 
 ## kanban — three-column board
 
@@ -60,6 +61,16 @@ import/export JSON, named saves. All state and history live on the server. Rules
 to get wrong: no-op operations are not recorded; a new operation after undo clears redo; the
 undo stack is capped at 50; loading a save or importing is itself an undoable step; flood fill
 is 4-neighbour only. The UI test also checks that cells are equal squares with no gaps.
+
+## room_booking — meeting rooms with many interacting rules
+
+Four rooms, 08:00–20:00, 15-minute grid. Ten rules (R1–R10) apply to every create/update:
+half-open overlap, capacity, a user cannot double-book across rooms, max 3 per user per day,
+admin blackouts, updates exclude the booking itself, cancel keeps the record, all-or-nothing
+weekly series with per-date conflict report, and a fixed error precedence. Designed so that a
+single pass "make the visible tests green" leaves many rules unimplemented; 36 hidden API tests
+cover each rule and their combinations. Writing the hidden tests exposed two mistakes in the
+tests themselves (caught by the reference), which is the intended level of rule density.
 
 ## Bug-fix tasks (`targets/bugfix_*`)
 

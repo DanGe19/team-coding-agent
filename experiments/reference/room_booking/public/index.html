@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Room Booking</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+  <h1>Room Booking</h1>
+  <div class="nav"><button id="btn-prev-day">‹</button><input id="date" type="date"><button id="btn-next-day">›</button></div>
+</header>
+<main>
+  <section id="grid" class="grid"></section>
+  <aside class="side">
+    <form id="booking-form" class="card">
+      <h3>New booking</h3>
+      <label>Room <select id="f-room"></select></label>
+      <label>User <input id="f-user" placeholder="name"></label>
+      <label>Title <input id="f-title" placeholder="title"></label>
+      <label>Date <input id="f-date" type="date"></label>
+      <div class="row"><label>Start <select id="f-start"></select></label><label>End <select id="f-end"></select></label></div>
+      <div class="row"><label>Attendees <input id="f-attendees" type="number" min="1" value="2"></label><label>Repeat weeks <input id="f-repeat" type="number" min="0" max="12" value="0"></label></div>
+      <button id="btn-book" type="submit">Book</button>
+      <div id="form-message" class="msg"></div><div id="form-error" class="error"></div>
+    </form>
+    <div class="card"><h3>Availability</h3><div id="availability"></div></div>
+    <div class="card"><h3>My bookings</h3><input id="filter-user" placeholder="user"><div id="my-bookings"></div></div>
+  </aside>
+</main>
+<script src="app.js"></script>
+</body></html>
