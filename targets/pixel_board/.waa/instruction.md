@@ -32,7 +32,7 @@ Board responses always have this shape (call it **BoardState**):
 ```
 
 - `GET /api/board` → BoardState.
-- `POST /api/ops` body `{ "type": "paint"|"fill"|"row"|"col"|"clear"|"import", ...fields }` → `{ "changed": boolean, "type": string, "cellsChanged": integer, "board": BoardState }` with **200**. 400 for an unknown type, out-of-range coordinates, invalid color or invalid `cells`.
+- `POST /api/ops` body `{ "type": "paint"|"fill"|"row"|"col"|"clear"|"import", ...fields }` → `{ "changed": boolean, "type": string, "cellsChanged": integer, "board": BoardState }` with **200**. `cellsChanged` is the number of cells whose value is **different after** the operation (an `import` that changes 2 cells reports 2, not 256; a no-op reports 0). 400 for an unknown type, out-of-range coordinates, invalid color or invalid `cells`.
 - `POST /api/undo`, `POST /api/redo` → `{ "changed": boolean, "board": BoardState }`.
 - `POST /api/reset` → empties the board **and both history stacks** (saves are kept) → BoardState.
 - `GET /api/saves` → array of `{ id, name, createdAt }` (no cells), newest first.
