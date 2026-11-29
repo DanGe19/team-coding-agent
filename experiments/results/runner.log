@@ -79,3 +79,19 @@
 [15:09:19] === nba_standings__team__r2 ===
 [15:09:25]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
 [15:09:25] all done
+[11:26:02] 4 runs planned, 0 already done
+[11:26:02] === room_booking__baseline__r1 ===
+[11:26:06]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[11:26:06] === room_booking__baseline__r2 ===
+[11:26:10]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[11:26:10] === room_booking__team__r1 ===
+[11:26:47] 4 runs planned, 0 already done
+[11:26:47] === room_booking__baseline__r1 ===
+[11:30:12]   -> visible 8/0 hidden 42/1 tokens=920768 cost~$3.080928 rejects=0 191.0s
+[11:30:12] === room_booking__baseline__r2 ===
+[11:35:09]   -> visible 8/0 hidden 42/1 tokens=1595883 cost~$5.149029 rejects=0 283.7s
+[11:35:09] === room_booking__team__r1 ===
+[11:42:36]   -> visible 8/0 hidden 43/0 tokens=1570369 cost~$5.216835 rejects=0 436.2s
+[11:42:36] === room_booking__team__r2 ===
+[11:49:43]   -> visible 8/0 hidden 43/0 tokens=1483411 cost~$4.869453 rejects=0 416.3s
+[11:49:43] all done

@@ -22,3 +22,9 @@ nba_standings__baseline__r1,nba_standings,baseline,1,2026-11-28T14:59:32,done,20
 nba_standings__baseline__r2,nba_standings,baseline,2,2026-11-28T15:03:56,done,170.1,0,8,0,15,4,31,2801527,20017,2821544,8.704836,30,0,0,0,0,
 nba_standings__team__r1,nba_standings,team,1,2026-11-28T15:07:47,failed,91.2,1,,,,,16,907329,8186,915515,2.844777,15,0,4,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
 nba_standings__team__r2,nba_standings,team,2,2026-11-28T15:09:19,failed,4.8,1,,,,,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+room_booking__baseline__r1,room_booking,baseline,1,2026-11-29T11:26:02,failed,3.1,1,,,,,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+room_booking__baseline__r2,room_booking,baseline,2,2026-11-29T11:26:06,failed,2.8,1,,,,,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+room_booking__baseline__r1,room_booking,baseline,1,2026-11-29T11:26:47,done,191.0,0,8,0,42,1,29,894216,26552,920768,3.080928,26,0,0,0,0,
+room_booking__baseline__r2,room_booking,baseline,2,2026-11-29T11:30:12,done,283.7,0,8,0,42,1,41,1565768,30115,1595883,5.149029,38,0,0,0,0,
+room_booking__team__r1,room_booking,team,1,2026-11-29T11:35:09,done,436.2,0,8,0,43,0,99,1528225,42144,1570369,5.216835,88,2,4,0,4,
+room_booking__team__r2,room_booking,team,2,2026-11-29T11:42:36,done,416.3,0,8,0,43,0,97,1448476,34935,1483411,4.869453,87,1,4,0,4,
