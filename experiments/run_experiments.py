@@ -46,8 +46,16 @@ from waa.events import EventLog  # noqa: E402
 # Each setting is a dict of config patches. Keys with dots are nested
 # ("team.enabled" -> config["team"]["enabled"]). Everything not mentioned is
 # left as in the target's own config.json.
+SONNET = "us.anthropic.claude-sonnet-4-6"
+HAIKU = "us.anthropic.claude-haiku-4-5"
+
 SETTINGS: Dict[str, Dict[str, Any]] = {
     "baseline": {"team.enabled": False, "vision.enabled": False, "memory.enabled": False},
+    # cost-matched arms: weaker coder, with/without a stronger reviewer
+    "baseline_haiku": {"team.enabled": False, "vision.enabled": False, "memory.enabled": False, "model": HAIKU},
+    "team_haiku":     {"team.enabled": True, "vision.enabled": False, "memory.enabled": False, "model": HAIKU},
+    "team_mixed":     {"team.enabled": True, "vision.enabled": False, "memory.enabled": False, "model": SONNET,
+                       "team.coder_model": HAIKU, "team.planner_model": SONNET, "team.reviewer_model": SONNET},
     "team":     {"team.enabled": True,  "vision.enabled": False, "memory.enabled": False},
     "vision":   {"team.enabled": False, "vision.enabled": True,  "memory.enabled": False},
     "memory":   {"team.enabled": False, "vision.enabled": False, "memory.enabled": True},
@@ -62,7 +70,7 @@ CSV_FIELDS = [
     "run_name", "target", "setting", "repeat", "started", "status",
     "wall_sec", "agent_exit_code",
     "visible_passed", "visible_failed", "hidden_passed", "hidden_failed",
-    "llm_calls", "input_tokens", "output_tokens", "total_tokens", "cost_usd",
+    "models", "llm_calls", "input_tokens", "output_tokens", "total_tokens", "cost_usd",
     "tool_calls", "tool_errors", "plan_tasks", "review_rejects", "review_rounds",
     "notes",
 ]
@@ -239,13 +247,15 @@ def evaluate(run_dir: Path, hidden_src: Optional[Path], timeout: int, log) -> Di
 # ------------------------------------------------------------- metrics reading
 
 def collect_metrics(run_dir: Path) -> Dict[str, Any]:
-    m: Dict[str, Any] = {"llm_calls": 0, "input_tokens": 0, "output_tokens": 0, "total_tokens": 0,
+    m: Dict[str, Any] = {"models": "", "llm_calls": 0, "input_tokens": 0, "output_tokens": 0, "total_tokens": 0,
                          "cost_usd": 0.0, "tool_calls": 0, "tool_errors": 0, "plan_tasks": 0,
                          "review_rejects": 0, "review_rounds": 0}
     usage_path = run_dir / ".waa" / "usage.json"
     if usage_path.exists():
         try:
-            for u in json.loads(usage_path.read_text()):
+            entries = json.loads(usage_path.read_text())
+            m["models"] = "+".join(sorted({str(u.get("model", "")).replace("us.anthropic.claude-", "") for u in entries if u.get("model")}))
+            for u in entries:
                 for k in ("input_tokens", "output_tokens", "total_tokens", "cost_usd"):
                     m[k] += u.get(k, 0)
                 m["llm_calls"] += u.get("calls", 0)

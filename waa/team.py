@@ -78,6 +78,22 @@ class TeamOrchestrator:
             probe = Agent(self.working_dir)
             probe.config = self.config
             self.llm = probe.initialize_llm()
+        # Per-role models: "team": {"coder_model": "...", "reviewer_model": "...", "planner_model": "..."}.
+        # Roles that share a model share one client (and its usage counter).
+        self._llms: Dict[str, LanguageModel] = {}
+        self._role_llm: Dict[str, LanguageModel] = {}
+        default_model = self.config.get("model", "us.anthropic.claude-sonnet-4-6")
+        for role in ("planner", "coder", "reviewer"):
+            name = self.team_cfg.get(f"{role}_model") or default_model
+            if name == default_model or self.config.get("llm_type", "mock") != "bedrock":
+                self._role_llm[role] = self.llm
+                continue
+            if name not in self._llms:
+                probe = Agent(self.working_dir)
+                probe.config = {**self.config, "model": name}
+                self._llms[name] = probe.initialize_llm()
+            self._role_llm[role] = self._llms[name]
+        self.logger.log("Models: " + ", ".join(f"{r}={getattr(l, 'model_name', 'mock')}" for r, l in self._role_llm.items()))
 
     def _cfg(self, key: str, default: Any) -> Any:
         return self.team_cfg.get(key, default)
@@ -97,7 +113,7 @@ class TeamOrchestrator:
             allowed_tools=tools,
             max_turns=max_turns,
             log_name=log_name,
-            llm=self.llm,
+            llm=self._role_llm.get(role, self.llm),
         )
         agent.task_id = task_id
         agent.round = round_no
@@ -252,7 +268,8 @@ class TeamOrchestrator:
 
         self.summary["elapsed_sec"] = round(time.time() - start, 1)
         self.summary["usage_by_role"] = self._usage_by_role()
-        self.summary["usage_total"] = self.llm.usage.snapshot() if hasattr(self.llm, "usage") else {}
+        self.summary["usage_total"] = self._usage_total()
+        self.summary["models"] = {r: getattr(l, "model_name", "mock") for r, l in self._role_llm.items()}
         self._write_summary()
         self._emit("team_end", elapsed_sec=self.summary["elapsed_sec"],
                    usage_by_role=self.summary["usage_by_role"], usage_total=self.summary["usage_total"])
@@ -261,6 +278,18 @@ class TeamOrchestrator:
             "Team run finished",
         )
         return self.summary
+
+    def _usage_total(self) -> Dict[str, Any]:
+        llms = {id(l): l for l in [self.llm, *self._llms.values()] if hasattr(l, "usage")}
+        keys = ("calls", "input_tokens", "output_tokens", "total_tokens", "latency_ms", "cost_usd")
+        out = {k: 0 for k in keys}
+        for l in llms.values():
+            snap = l.usage.snapshot()
+            for k in keys:
+                out[k] = round(out[k] + snap.get(k, 0), 6)
+        out["models"] = sorted({getattr(l, "model_name", "mock") for l in llms.values()})
+        out["cost_is_estimate"] = True
+        return out
 
     def _usage_by_role(self) -> Dict[str, Dict[str, Any]]:
         keys = ("calls", "input_tokens", "output_tokens", "total_tokens", "cost_usd")
