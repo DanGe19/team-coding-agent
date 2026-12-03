@@ -8,6 +8,7 @@ import time
 DEFAULT_PRICING = {
     "us.anthropic.claude-sonnet-4-6": (3.0, 15.0),
     "us.anthropic.claude-haiku-4-5": (1.0, 5.0),
+    "us.anthropic.claude-haiku-4-5-20251001-v1:0": (1.0, 5.0),
     "us.anthropic.claude-opus-4-6": (15.0, 75.0),
 }
 

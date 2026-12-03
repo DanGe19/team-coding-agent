@@ -47,7 +47,7 @@ from waa.events import EventLog  # noqa: E402
 # ("team.enabled" -> config["team"]["enabled"]). Everything not mentioned is
 # left as in the target's own config.json.
 SONNET = "us.anthropic.claude-sonnet-4-6"
-HAIKU = "us.anthropic.claude-haiku-4-5"
+HAIKU = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
 
 SETTINGS: Dict[str, Dict[str, Any]] = {
     "baseline": {"team.enabled": False, "vision.enabled": False, "memory.enabled": False},
