@@ -357,6 +357,18 @@ def existing_runs(csv_path: Path) -> set:
 def append_row(results_dir: Path, row: Dict[str, Any]):
     results_dir.mkdir(parents=True, exist_ok=True)
     csv_path = results_dir / "results.csv"
+    jsonl = results_dir / "results.jsonl"
+    # If the column set changed since the file was created, rebuild it from results.jsonl.
+    if csv_path.exists():
+        with open(csv_path, newline="") as f:
+            header = next(csv.reader(f), [])
+        if header != list(CSV_FIELDS) and jsonl.exists():
+            old = [json.loads(l) for l in jsonl.read_text().splitlines() if l.strip()]
+            with open(csv_path, "w", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=CSV_FIELDS)
+                w.writeheader()
+                for r in old:
+                    w.writerow({k: r.get(k, "") for k in CSV_FIELDS})
     new = not csv_path.exists()
     with open(csv_path, "a", newline="") as f:
         w = csv.DictWriter(f, fieldnames=CSV_FIELDS)
