@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order Workflow</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Order Workflow</h1>
+  <label>Acting as <select id="actor"></select></label>
+  <div id="counts"></div>
+  <div>Revenue: <span id="revenue">$0.00</span></div>
+</header>
+<main>
+  <section>
+    <form id="new-order">
+      <select id="new-owner"></select>
+      <input id="new-address" placeholder="Shipping address">
+      <button id="create" type="submit">Create order</button>
+    </form>
+    <table id="orders">
+      <thead><tr><th>#</th><th>Owner</th><th>State</th><th>Total</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+  <section id="detail" hidden>
+    <h2>Order <span id="detail-id"></span> <span id="detail-state"></span></h2>
+    <div>Total: <span id="detail-total"></span></div>
+    <ul id="detail-items"></ul>
+    <div id="actions"></div>
+    <div id="message"></div>
+    <h3>History</h3>
+    <ol id="history"></ol>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -24,6 +24,7 @@ and hidden API test passes against it.
 | nba_standings | new | derived statistics, tie-break rules, deletions roll back | 5 api + 3 ui | 12 api + 7 ui |
 | pixel_board | new | undo/redo history, flood fill, pixel geometry | 5 api + 3 ui | 8 api + 7 ui |
 | room_booking | new | **ten interacting rules** (grid, overlap, capacity, user double-booking, quota, blackouts, updates, cancel, recurring series, error precedence) | 5 api + 3 ui | 36 api + 7 ui |
+| order_flow | new | **order state machine**: 9 states, 9 actions, who-may rules, preconditions, 5-level error precedence, idempotency keys, cents arithmetic with half-up rounding, exact UI formats | 8 api + 3 ui | 21 api + 6 ui |
 
 ## kanban — three-column board
 
@@ -71,6 +72,20 @@ weekly series with per-date conflict report, and a fixed error precedence. Desig
 single pass "make the visible tests green" leaves many rules unimplemented; 36 hidden API tests
 cover each rule and their combinations. Writing the hidden tests exposed two mistakes in the
 tests themselves (caught by the reference), which is the intended level of rule density.
+
+## order_flow — order state machine with exact error semantics
+
+Five fixed users (customers, managers, warehouse). Orders move draft → submitted → approved →
+paid → shipped → delivered, with reject/reopen, cancel and refund branches. Every transition has a
+who-may rule and some have preconditions; errors must be reported in a fixed order (404 → 400 →
+409 ILLEGAL_TRANSITION with the sorted `allowed` list → 403 FORBIDDEN → 422 PRECONDITION_FAILED
+with a `reason`). `Idempotency-Key` replays the first successful response (snapshot, header
+`Idempotent-Replayed`), mismatched actions are 409. Money is integer cents with a 10 % discount
+threshold, 8 % tax, a shipping rule on the discounted subtotal and half-up rounding. The UI must
+show only the buttons legal for the selected actor, format money with thousands separators and
+render history newest-first with user names. Designed after we saw that the earlier tasks were
+solved nearly perfectly by a single agent: the difficulty is rule precision, not code volume.
+Reference passes all 38 tests three times in a row.
 
 ## Bug-fix tasks (`targets/bugfix_*`)
 
