@@ -28,6 +28,7 @@ visible and hidden test of a new task against its reference solution (API + UI).
 | tests/test_team_mock.py | 4 | pass (team mode, mock LLM) |
 | tests/test_events.py | 3 | pass (event stream) |
 | tests/test_dashboard.py | 12 | pass (dashboard server, demo runs, final score from test reports, vision screenshots, page numbers via Node; no browser) |
+| tests/test_memory.py | 29 | pass (long-term memory, mock LLM) |
 
 Run one with `python tests/<file>.py`.
 
@@ -143,6 +144,17 @@ Team config keys (all optional): `max_review_rounds` (3), `planner_max_turns`, `
 **Reviewer v2** (`"reviewer_version": 2`) also gets `npm.install` and `http.request`, must list the spec rules it
 verified as `checks` with evidence, is downgraded to REJECT if any check fails, gets one extra no-tools call when it
 runs out of turns, and no verdict = REJECT. Experiment settings: `team_v2`, `team_haiku_v2`, `team_mixed_v2`.
+
+## Long-term memory
+
+```json
+"memory": {"enabled": true, "store": "~/.waa/memory.json", "top_k": 5, "learn": true}
+```
+in `.waa/config.json` (off by default; works with and without `--team`). Before a run, up to `top_k` lessons that fit
+the instruction go into the system prompt. After a run, one extra LLM call turns a digest of `events.jsonl` (failures,
+reviewer rejections, steps that enlarged the context) into at most 5 new lessons. The store is one JSON file outside
+the working dir; open it to read, edit or delete lessons. `"learn": false` reads lessons without writing any.
+Code: `waa/memory.py`. Experiments: see experiments/README.md.
 
 ## Benchmark tasks
 

@@ -30,6 +30,7 @@ from .history import LLMResponse, UserInstruction
 from .llm import LanguageModel
 from .logger import Logger
 from .events import EventLog
+from .memory import Memory
 from . import roles
 
 PLAN_RE = re.compile(r"<plan>\s*(.*?)\s*</plan>", re.DOTALL)
@@ -51,6 +52,8 @@ class TeamOrchestrator:
         self.plan: List[Dict[str, Any]] = []
         self.summary: Dict[str, Any] = {"tasks": []}
         self._last_reviewer_usage: Dict[str, Any] = {}
+        self.memory: Optional[Memory] = None
+        self._lessons: str = ""  # prompt block for the planner and the coder
 
     # ----------------------------------------------------------------- setup
 
@@ -144,7 +147,7 @@ class TeamOrchestrator:
         self.logger.log("=== PLANNER ===")
         agent = self._make_agent(
             role="planner",
-            system_prompt=roles.PLANNER_SYSTEM_PROMPT,
+            system_prompt=roles.PLANNER_SYSTEM_PROMPT + self._lessons,
             instruction=self.instruction + "\n\nWrite the <plan> now.",
             tools=roles.PLANNER_TOOLS,
             max_turns=self._cfg("planner_max_turns", 3),
@@ -183,7 +186,7 @@ class TeamOrchestrator:
         self.logger.log(f"=== CODER task #{task['id']} round {round_no} ===")
         agent = self._make_agent(
             role="coder",
-            system_prompt=roles.CODER_SYSTEM_PROMPT,
+            system_prompt=roles.CODER_SYSTEM_PROMPT + self._lessons,
             instruction=roles.coder_task_message(self.instruction, task, feedback, round_no),
             tools=roles.CODER_TOOLS,
             max_turns=self._cfg("coder_max_turns", 40),
@@ -288,6 +291,10 @@ class TeamOrchestrator:
         start = time.time()
         max_rounds = max(1, int(self._cfg("max_review_rounds", 3)))
         self._emit("team_start", config=self.team_cfg)
+        if Memory.enabled(self.config):
+            self.memory = Memory(self.config["memory"], self.instruction)
+            self._lessons = self.memory.prompt_block()
+            self._emit("memory_retrieved", **self.memory.event_data())
 
         self.plan = self.run_planner()
         self.summary["plan"] = self.plan
@@ -321,6 +328,9 @@ class TeamOrchestrator:
             self._emit("task_end", task_id=task["id"], final=task_record["final"],
                        rounds=len(task_record["rounds"]))
             self._write_summary()
+
+        if self.memory:
+            self.summary["memory_usage"] = self.memory.learn(self.working_dir, self.llm, self.events, self.logger)
 
         self.summary["elapsed_sec"] = round(time.time() - start, 1)
         self.summary["usage_by_role"] = self._usage_by_role()
@@ -356,6 +366,9 @@ class TeamOrchestrator:
                 out[role][k] = round(out[role][k] + (u or {}).get(k, 0), 6)
 
         add("planner", self.summary.get("planner_usage"))
+        if self.memory:
+            out["memory"] = {k: 0 for k in keys}
+            add("memory", self.summary.get("memory_usage"))
         for t in self.summary["tasks"]:
             for r in t["rounds"]:
                 add("coder", r.get("coder_usage"))

@@ -4,12 +4,13 @@ from typing import Dict, Any, List, Optional
 from pathlib import Path
 import json
 
-from .llm import LanguageModel, BedrockLanguageModel, MockLanguageModel
+from .llm import LanguageModel, BedrockLanguageModel, MockLanguageModel, append_usage
 from .tool import ToolRegistry, Tool
 from .history import HistoryEntry, SystemPrompt, UserInstruction, LLMResponse, ToolCallResult
 from .logger import Logger
 from .env import AgentEnvironment
 from .events import EventLog
+from .memory import Memory
 
 from .tools.fs import (
     FileCreateTool, FileReadTool, FileEditTool, FileDeleteTool,
@@ -100,6 +101,7 @@ class Agent:
         self.task_id: Optional[int] = None
         self.round: Optional[int] = None
         self.events: Optional[EventLog] = None
+        self.memory: Optional[Memory] = None
 
     # ------------------------------------------------------------------ setup
 
@@ -238,18 +240,28 @@ playwright.init / playwright.run for UI tests). Read failures carefully and iter
 8. Never modify protected files such as the tests or the .waa configuration.
 9. When everything works, stop the server with npm.stop and output <terminate>.
 """
+        if self.memory:
+            prompt += self.memory.prompt_block()
 
         self.history.append(SystemPrompt(prompt))
         self.logger.log_system_prompt(prompt)
 
-    def load_instruction(self):
+    def read_instruction(self) -> str:
         if self._instruction_override is not None:
-            instruction = self._instruction_override
-        else:
-            instruction_path = self.working_dir / ".waa" / "instruction.md"
-            if not instruction_path.exists():
-                raise FileNotFoundError(f"Instruction file not found: {instruction_path}")
-            instruction = instruction_path.read_text(encoding="utf-8")
+            return self._instruction_override
+        instruction_path = self.working_dir / ".waa" / "instruction.md"
+        if not instruction_path.exists():
+            raise FileNotFoundError(f"Instruction file not found: {instruction_path}")
+        return instruction_path.read_text(encoding="utf-8")
+
+    def load_memory(self):
+        # In team mode the orchestrator handles memory once for the whole run.
+        if self.role is None and Memory.enabled(self.config):
+            self.memory = Memory(self.config["memory"], self.read_instruction())
+            self.emit("memory_retrieved", **self.memory.event_data())
+
+    def load_instruction(self):
+        instruction = self.read_instruction()
         self.history.append(UserInstruction(instruction))
         self.logger.log_user_instruction(instruction)
 
@@ -260,6 +272,7 @@ playwright.init / playwright.run for UI tests). Read failures carefully and iter
         self.initialize_logger()
         self.initialize_tool_registry()
 
+        self.load_memory()
         self.load_system_prompt()
         self.load_instruction()
 
@@ -421,6 +434,8 @@ playwright.init / playwright.run for UI tests). Read failures carefully and iter
         finally:
             self._cleanup()
             self._write_usage(turn, terminated)
+        if self.memory:
+            self.memory.learn(self.working_dir, self.llm, self.events, self.logger)
 
     def _write_usage(self, turns: int, terminated: bool):
         """Append this run's usage to .waa/usage.json (one entry per agent run)."""
@@ -435,15 +450,7 @@ playwright.init / playwright.run for UI tests). Read failures carefully and iter
                 f"USAGE: calls={report['calls']} tokens={report['total_tokens']} "
                 f"(in {report['input_tokens']} / out {report['output_tokens']}) "
                 f"cost~${report['cost_usd']}")
-            path = self.working_dir / ".waa" / "usage.json"
-            entries = []
-            if path.exists():
-                try:
-                    entries = json.loads(path.read_text(encoding="utf-8"))
-                except Exception:
-                    entries = []
-            entries.append(report)
-            path.write_text(json.dumps(entries, indent=2), encoding="utf-8")
+            append_usage(self.working_dir, report)
         except Exception as e:
             if self.logger:
                 self.logger.log_warning(f"Could not write usage: {e}")

@@ -1,4 +1,6 @@
 from typing import List, Dict, Any, Optional
+from pathlib import Path
+import json
 import os
 import time
 
@@ -66,6 +68,19 @@ class Usage:
         for k in ("calls", "input_tokens", "output_tokens", "total_tokens", "latency_ms", "cost_usd"):
             out[k] = round(now[k] - before.get(k, 0), 6)
         return out
+
+
+def append_usage(working_dir: Path, report: Dict[str, Any]):
+    """Append one entry to .waa/usage.json."""
+    path = Path(working_dir) / ".waa" / "usage.json"
+    entries = []
+    if path.exists():
+        try:
+            entries = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            entries = []
+    entries.append(report)
+    path.write_text(json.dumps(entries, indent=2), encoding="utf-8")
 
 
 class LanguageModel:
