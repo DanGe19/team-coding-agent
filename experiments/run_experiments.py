@@ -56,6 +56,12 @@ SETTINGS: Dict[str, Dict[str, Any]] = {
     "team_haiku":     {"team.enabled": True, "vision.enabled": False, "memory.enabled": False, "model": HAIKU},
     "team_mixed":     {"team.enabled": True, "vision.enabled": False, "memory.enabled": False, "model": SONNET,
                        "team.coder_model": HAIKU, "team.planner_model": SONNET, "team.reviewer_model": SONNET},
+    # reviewer v2: checks spec rules itself (http.request + reading the UI code), evidence per check,
+    # no verdict => REJECT instead of APPROVE
+    "team_v2":        {"team.enabled": True, "vision.enabled": False, "memory.enabled": False, "team.reviewer_version": 2},
+    "team_haiku_v2":  {"team.enabled": True, "vision.enabled": False, "memory.enabled": False, "model": HAIKU, "team.reviewer_version": 2},
+    "team_mixed_v2":  {"team.enabled": True, "vision.enabled": False, "memory.enabled": False, "model": SONNET, "team.reviewer_version": 2,
+                       "team.coder_model": HAIKU, "team.planner_model": SONNET, "team.reviewer_model": SONNET},
     "team":     {"team.enabled": True,  "vision.enabled": False, "memory.enabled": False},
     "vision":   {"team.enabled": False, "vision.enabled": True,  "memory.enabled": False},
     "memory":   {"team.enabled": False, "vision.enabled": False, "memory.enabled": True},

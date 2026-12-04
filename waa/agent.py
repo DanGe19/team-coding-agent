@@ -19,6 +19,7 @@ from .tools.todo import TodoAddTool, TodoListTool, TodoCompleteTool, TodoRemoveT
 from .tools.server import NPMInitTool, NPMStartTool, NPMStopTool, NPMStatusTool, NPMLogsTool
 from .tools.supertest import SupertestInitTool, SupertestRunTool
 from .tools.playwright import PlaywrightInitTool, PlaywrightRunTool
+from .tools.http import HttpRequestTool
 
 
 TOOL_CALL_RE = re.compile(r"<tool_call>\s*(.*?)\s*</tool_call>", re.DOTALL)
@@ -32,7 +33,13 @@ def all_tool_classes() -> List[type]:
         NPMInitTool, NPMStartTool, NPMStopTool, NPMStatusTool, NPMLogsTool,
         SupertestInitTool, SupertestRunTool,
         PlaywrightInitTool, PlaywrightRunTool,
+        HttpRequestTool,
     ]
+
+
+# Tools that are only available to roles that list them explicitly (keeps the
+# plain HW3 agent and the coder exactly as before).
+OPT_IN_TOOLS = {"http.request"}
 
 
 class Agent:
@@ -147,6 +154,8 @@ class Agent:
         for cls in all_tool_classes():
             tool: Tool = cls()
             if allowed_tools is not None and tool.name not in allowed_tools:
+                continue
+            if allowed_tools is None and tool.name in OPT_IN_TOOLS:
                 continue
             tool.initialize(self.env)
             self.tool_registry.register_tool(tool)

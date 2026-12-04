@@ -81,6 +81,14 @@ waa --working-dir targets/chat_room --team --debug
 ```
 Outputs: `.waa/logs/<role>_t<task>_r<round>.log`, `.waa/team_summary.json`, `.waa/usage.json`.
 
+Team config keys (all optional): `max_review_rounds` (3), `planner_max_turns`, `coder_max_turns`, `reviewer_max_turns`,
+`planner_model` / `coder_model` / `reviewer_model` (Bedrock ids; default = top-level `model`), `reviewer_version` (1 or 2).
+
+**Reviewer v1** reads files and runs the coder's tests; no verdict = APPROVE.
+**Reviewer v2** (`"reviewer_version": 2`) also gets `npm.install` and `http.request`, must list the spec rules it
+verified as `checks` with evidence, is downgraded to REJECT if any check fails, gets one extra no-tools call when it
+runs out of turns, and no verdict = REJECT. Experiment settings: `team_v2`, `team_haiku_v2`, `team_mixed_v2`.
+
 ## Benchmark tasks
 
 | target | source | visible tests | hidden tests |

@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .agent import Agent
-from .history import LLMResponse
+from .history import LLMResponse, UserInstruction
 from .llm import LanguageModel
 from .logger import Logger
 from .events import EventLog
@@ -194,36 +194,92 @@ class TeamOrchestrator:
         return agent
 
     def run_reviewer(self, task: Dict[str, Any], round_no: int) -> Dict[str, Any]:
-        self.logger.log(f"=== REVIEWER task #{task['id']} round {round_no} ===")
+        v2 = int(self._cfg("reviewer_version", 1)) >= 2
+        self.logger.log(f"=== REVIEWER task #{task['id']} round {round_no} (v{2 if v2 else 1}) ===")
         agent = self._make_agent(
             role="reviewer",
-            system_prompt=roles.REVIEWER_SYSTEM_PROMPT,
-            instruction=roles.reviewer_task_message(self.instruction, task, round_no),
-            tools=roles.REVIEWER_TOOLS,
-            max_turns=self._cfg("reviewer_max_turns", 12),
+            system_prompt=roles.REVIEWER_V2_SYSTEM_PROMPT if v2 else roles.REVIEWER_SYSTEM_PROMPT,
+            instruction=(roles.reviewer_v2_task_message if v2 else roles.reviewer_task_message)(
+                self.instruction, task, round_no),
+            tools=roles.REVIEWER_V2_TOOLS if v2 else roles.REVIEWER_TOOLS,
+            max_turns=self._cfg("reviewer_max_turns", 16 if v2 else 12),
             log_name=f"reviewer_t{task['id']}_r{round_no}",
             task_id=task["id"], round_no=round_no,
         )
         agent.run()
+
+        verdict = self._extract_verdict(agent)
+        if verdict is None and v2:
+            # Out of turns without a verdict: one more call, no tools allowed.
+            self.logger.log_warning("Reviewer ran out of turns without a verdict; asking for it once more")
+            nudge = ("You have no turns left for tools. Based ONLY on what you have already observed, give your "
+                     "<verdict> now (JSON as specified, with the checks you completed), then <terminate>. "
+                     "If you could not verify the task, REJECT it and say what you could not verify.")
+            agent.history.append(UserInstruction(nudge))
+            agent.logger.log("FORCED VERDICT REQUEST: " + nudge)
+            try:
+                agent.query_llm(agent.max_turns + 1)
+            except Exception as e:
+                self.logger.log_warning(f"Forced verdict call failed: {e}")
+            verdict = self._extract_verdict(agent)
+            self._patch_last_usage(agent)
         self._last_reviewer_usage = agent.usage_report()
 
-        verdict = None
-        for entry in reversed(agent.history):
-            if isinstance(entry, LLMResponse):
-                verdict = self._parse_json_block(entry.response, VERDICT_RE)
-                if verdict is not None:
-                    break
-
-        if not isinstance(verdict, dict) or verdict.get("verdict") not in ("APPROVE", "REJECT"):
-            self.logger.log_warning("Reviewer gave no usable verdict; treating as APPROVE (no evidence of failure)")
-            verdict = {"verdict": "APPROVE", "summary": "No structured verdict returned.", "issues": [],
-                       "malformed": True}
+        if verdict is None:
+            if v2:
+                self.logger.log_warning("Reviewer gave no usable verdict; treating as REJECT (unverified)")
+                verdict = {"verdict": "REJECT", "summary": "Reviewer returned no structured verdict; task unverified.",
+                           "issues": [{"severity": "high", "where": "(task)", "what": "The reviewer could not verify this task within its turn budget.",
+                                       "how_to_fix": "Make sure npm.install has run, the server starts cleanly, and the acceptance criteria are met; then terminate."}],
+                           "malformed": True}
+            else:
+                self.logger.log_warning("Reviewer gave no usable verdict; treating as APPROVE (no evidence of failure)")
+                verdict = {"verdict": "APPROVE", "summary": "No structured verdict returned.", "issues": [],
+                           "malformed": True}
         verdict.setdefault("issues", [])
         verdict.setdefault("summary", "")
-        self.logger.log(f"Reviewer verdict: {verdict['verdict']} - {verdict['summary']}")
+        checks = verdict.get("checks") or []
+        if v2:
+            failed = [c for c in checks if isinstance(c, dict) and str(c.get("result", "")).lower() == "fail"]
+            if failed and verdict["verdict"] == "APPROVE":
+                self.logger.log_warning("Reviewer APPROVED with failing checks; downgrading to REJECT")
+                verdict["verdict"] = "REJECT"
+            if verdict["verdict"] == "APPROVE" and not checks and not verdict.get("malformed"):
+                self.logger.log_warning("Reviewer APPROVED without any checks (accepted, flagged)")
+                verdict["no_checks"] = True
+            # Failing checks the reviewer did not list as issues still reach the coder.
+            listed = {(i.get("where", ""), i.get("what", "")) for i in verdict["issues"] if isinstance(i, dict)}
+            for c in failed:
+                key = ("(spec)", str(c.get("rule", "")))
+                if key not in listed:
+                    verdict["issues"].append({"severity": "high", "where": "(spec)",
+                                              "what": f"Rule not met: {c.get('rule', '')}. Observed: {c.get('evidence', '')}",
+                                              "how_to_fix": "Make the behaviour match the instruction literally."})
+        self.logger.log(f"Reviewer verdict: {verdict['verdict']} - {verdict['summary']} "
+                        f"(checks: {len(checks)}, failed: {sum(1 for c in checks if isinstance(c, dict) and str(c.get('result','')).lower()=='fail')})")
         self.events.emit("review_verdict", role="reviewer", task_id=task["id"], round=round_no,
                          data=verdict)
         return verdict
+
+    def _patch_last_usage(self, agent: Agent):
+        """The agent wrote its usage.json entry before the forced call; update that entry."""
+        path = self.working_dir / ".waa" / "usage.json"
+        try:
+            entries = json.loads(path.read_text(encoding="utf-8"))
+            if entries and entries[-1].get("log") == agent._log_name:
+                entries[-1].update(agent.usage_report())
+                entries[-1]["turns"] = agent.max_turns + 1
+                path.write_text(json.dumps(entries, indent=2), encoding="utf-8")
+        except Exception as e:
+            self.logger.log_warning(f"Could not patch usage.json: {e}")
+
+    def _extract_verdict(self, agent: Agent) -> Optional[Dict[str, Any]]:
+        for entry in reversed(agent.history):
+            if isinstance(entry, LLMResponse):
+                v = self._parse_json_block(entry.response, VERDICT_RE)
+                if isinstance(v, dict) and v.get("verdict") in ("APPROVE", "REJECT"):
+                    return v
+        return None
 
     # ------------------------------------------------------------------- main
 
