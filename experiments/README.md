@@ -34,6 +34,29 @@ Re-running resumes: finished rows in results.csv are skipped. `--force` redoes t
 | plan_tasks, review_rounds, review_rejects | team mode only |
 | wall_sec | agent run time (excludes evaluation) |
 
+## Long-term memory
+
+**Learning curve:** one store that starts empty and grows over a fixed task order, against memory off.
+
+```bash
+python experiments/run_memory_curve.py --sequence kanban pixel_board park_waits room_booking --repeats 2
+```
+Writes `results/memory_curve.csv` (`step`, the columns above, `lessons_used`, `lessons_stored`) and the stores in
+`results/memory_stores/`. `--settings memory` skips the memory-off runs.
+
+**Transfer / ablation:** `run_experiments.py` settings `memory` and `all` read a frozen store, so every repeat starts
+from the same lessons. Build it from tasks that are not in the evaluation, then run:
+
+```bash
+python experiments/run_memory_curve.py --sequence chat_room snake --settings memory --repeats 1 \
+    --results-dir experiments/runs/memory_train
+mkdir -p experiments/memory
+cp experiments/runs/memory_train/memory_stores/r1.json experiments/memory/frozen.json   # commit this file
+python experiments/run_experiments.py --targets kanban pixel_board --settings baseline memory --repeats 2
+```
+Without a store the runner refuses these settings. `lessons_used` is in `results.jsonl` only; `results.csv` keeps its
+original columns.
+
 ## Adding a hidden test set
 
 Create `experiments/hidden_tests/<target>/` with `ui.test.js` (Playwright, server on :3000)
