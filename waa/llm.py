@@ -97,7 +97,7 @@ class BedrockLanguageModel(LanguageModel):
             raise ImportError("boto3 package not installed. Install with: pip install boto3")
         os.environ["AWS_BEARER_TOKEN_BEDROCK"] = self.api_key
         self.client = boto3.client(
-            "bedrock-runtime", region_name="us-east-1", config=Config(read_timeout=300)
+            "bedrock-runtime", region_name="us-east-1", config=Config(connect_timeout=10, read_timeout=180, retries={"max_attempts": 1})
         )
 
     def generate(self, messages: List[Dict[str, Any]]) -> str:
@@ -173,7 +173,8 @@ class BedrockLanguageModel(LanguageModel):
                 msg = str(e)
                 code = getattr(e, "response", {}).get("Error", {}).get("Code", "") if hasattr(e, "response") else ""
                 retryable = code in ("ThrottlingException", "TooManyRequestsException", "ServiceUnavailableException",
-                                     "ModelNotReadyException", "InternalServerException") or "Throttling" in msg
+                                     "ModelNotReadyException", "InternalServerException") or "Throttling" in msg \
+                    or "Could not connect" in msg or "Read timeout" in msg or "Connection" in type(e).__name__
                 if "per day" in msg or not retryable or attempt == self.MAX_RETRIES:
                     raise
                 time.sleep(delay)
