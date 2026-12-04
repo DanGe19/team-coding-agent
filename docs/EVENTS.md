@@ -28,7 +28,7 @@ Quick look at any folder: `python -m waa.events targets/chat_room` (add `--follo
 ```
 
 - `seq` unique and increasing within the file; `run_id` identical for all events of one `waa` invocation.
-- `role`: `agent` (plain HW3 mode) | `planner` | `coder` | `reviewer` | `orchestrator`.
+- `role`: `agent` (plain HW3 mode) | `planner` | `coder` | `reviewer` | `orchestrator` | `memory` (the lesson-writing LLM call after a run).
 - `task_id` / `round` are `null` outside team mode.
 - `data` is type-specific (below). Long strings are truncated at 20k chars.
 
@@ -60,13 +60,19 @@ Quick look at any folder: `python -m waa.events targets/chat_room` (add `--follo
 |---|---|
 | `review_verdict` | `verdict: "APPROVE" \| "REJECT"`, `summary`, `issues: [{severity, where, what, how_to_fix}]` |
 
+### Memory (only with `memory.enabled`)
+| type | data |
+|---|---|
+| `memory_retrieved` | `query` (start of the instruction), `lessons: [{text, scope, tags, source, seen, created}]`; once per run, also when empty |
+| `memory_stored` | `lessons[]`: the new ones only (near-duplicates raise `seen` in the store instead) |
+
+The lesson-writing call is also an ordinary `llm_response` with `role: "memory"`, so cost totals include it.
+
 ### Extension points (not emitted yet; reserved for your features)
 | type | intended data |
 |---|---|
 | `screenshot` | `path`, `url`, `viewport` |
 | `visual_check` | `path`, `verdict`, `issues[]` |
-| `memory_retrieved` | `query`, `lessons[]` |
-| `memory_stored` | `lessons[]` |
 | `usage` | any usage snapshot |
 | `note` | anything |
 

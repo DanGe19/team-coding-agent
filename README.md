@@ -11,7 +11,7 @@ each one separately against executable tests:
 |---|---|---|
 | **Team mode** — planner / coder / reviewer; the reviewer can reject work | Jingyang | implemented, under evaluation |
 | **Vision loop** — screenshot the app, fix visual defects | Weichao | planned |
-| **Long-term memory** — lessons stored after each run, retrieved for new tasks | Kaicheng | planned |
+| **Long-term memory** — lessons stored after each run, retrieved for new tasks | Kaicheng | implemented, not yet evaluated |
 | **Mission control** — live dashboard of agent actions, cost and tests; replay | Jung | first version: live view + replay |
 
 Everything plugs into one **event stream** (`.waa/events.jsonl`, see [docs/EVENTS.md](docs/EVENTS.md)),
@@ -20,12 +20,12 @@ so the features integrate without touching each other's code.
 ## Repository map
 
 ```
-waa/                 the agent (HW3 core + team.py, roles.py, events.py, usage tracking)
+waa/                 the agent (HW3 core + team.py, roles.py, events.py, memory.py, usage tracking)
                      + dashboard/ (mission control web page)
 targets/             benchmark tasks: chat_room, tetris, snake (HW3) + kanban, park_waits,
                      nba_standings, pixel_board (new, with hidden tests)  → targets/README.md
 experiments/         run_experiments.py (baseline vs features, repeats, hidden tests),
-                     summarize.py, evaluate_dir.py, hidden_tests/, reference/, results/
+                     run_memory_curve.py (learning curve), summarize.py, evaluate_dir.py, hidden_tests/, reference/, results/
 docs/                EVENTS.md (integration contract), hw3/ (original assignment, report, logs)
 scripts/             setup.sh, validate_reference.sh
 tests/               unit tests (mock LLM): HW3 tools, team mode, events, experiment pipeline

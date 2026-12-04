@@ -28,6 +28,7 @@ visible and hidden test of a new task against its reference solution (API + UI).
 | tests/test_team_mock.py | 4 | pass (team mode, mock LLM) |
 | tests/test_events.py | 3 | pass (event stream) |
 | tests/test_dashboard.py | 6 | pass (dashboard server, no browser) |
+| tests/test_memory.py | 29 | pass (long-term memory, mock LLM) |
 
 Run one with `python tests/<file>.py`.
 
@@ -80,6 +81,17 @@ waa --working-dir targets/chat_room --team --debug
 # or set "team": {"enabled": true} in .waa/config.json
 ```
 Outputs: `.waa/logs/<role>_t<task>_r<round>.log`, `.waa/team_summary.json`, `.waa/usage.json`.
+
+## Long-term memory
+
+```json
+"memory": {"enabled": true, "store": "~/.waa/memory.json", "top_k": 5, "learn": true}
+```
+in `.waa/config.json` (off by default; works with and without `--team`). Before a run, up to `top_k` lessons that fit
+the instruction go into the system prompt. After a run, one extra LLM call turns a digest of `events.jsonl` (failures,
+reviewer rejections, steps that enlarged the context) into at most 5 new lessons. The store is one JSON file outside
+the working dir; open it to read, edit or delete lessons. `"learn": false` reads lessons without writing any.
+Code: `waa/memory.py`. Experiments: see experiments/README.md.
 
 ## Benchmark tasks
 
