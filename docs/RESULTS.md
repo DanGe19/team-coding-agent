@@ -148,7 +148,26 @@ the point is that the reviewer had the tool to catch it and reasoned instead.)
 - The reviewer v2 numbers come from one task and two runs each; we stopped there deliberately
   rather than keep tuning the reviewer against observed hidden failures.
 
-## 7. Reproduce
+## 7. What the agents built
+
+Screenshots of the apps **as produced by the model** (course Bedrock key, Sonnet 4.6), run 1 of
+each setting, seeded through each app's own API, no manual edits. Left: single agent. Right: team.
+Same spec, same model — the team's output is not visibly better, just different.
+
+| task | single agent | team |
+|---|---|---|
+| kanban | ![](results/apps/kanban__baseline.png) | ![](results/apps/kanban__team.png) |
+| pixel_board | ![](results/apps/pixel_board__baseline.png) | ![](results/apps/pixel_board__team.png) |
+| park_waits | ![](results/apps/park_waits__baseline.png) | ![](results/apps/park_waits__team.png) |
+| nba_standings | ![](results/apps/nba_standings__baseline.png) | ![](results/apps/nba_standings__team.png) *(this team run was cut off by the API daily quota before the standings task; shown as-is)* |
+| room_booking | ![](results/apps/room_booking__baseline.png) | ![](results/apps/room_booking__team.png) |
+| order_flow | ![](results/apps/order_flow__baseline.png) | ![](results/apps/order_flow__team.png) |
+
+The built apps themselves are in `experiments/runs/<task>__<setting>__r1/` on the machine that ran
+the experiments (not committed: ~2 GB with `node_modules`); each run's full per-role logs are under
+`.waa/logs/` there.
+
+## 8. Reproduce
 
 ```bash
 bash scripts/setup.sh && source .venv/bin/activate
