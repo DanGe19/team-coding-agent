@@ -1,30 +1,64 @@
-run_name,target,setting,repeat,started,status,wall_sec,agent_exit_code,visible_passed,visible_failed,hidden_passed,hidden_failed,llm_calls,input_tokens,output_tokens,total_tokens,cost_usd,tool_calls,tool_errors,plan_tasks,review_rejects,review_rounds,notes
-kanban__baseline__r1,kanban,baseline,1,2026-11-23T10:19:30,done,94.2,0,8,0,15,0,32,513730,6802,520532,1.64322,30,0,0,0,0,
-kanban__baseline__r2,kanban,baseline,2,2026-11-23T10:21:14,done,89.0,0,8,0,15,0,32,468643,4972,473615,1.480509,31,0,0,0,0,
-kanban__baseline__r3,kanban,baseline,3,2026-11-23T10:22:54,done,85.3,0,8,0,15,0,30,449532,5964,455496,1.438056,28,0,0,0,0,
-kanban__team__r1,kanban,team,1,2026-11-23T10:24:28,done,164.8,0,8,0,15,0,75,516354,7617,523971,1.663317,66,0,4,0,4,
-kanban__team__r2,kanban,team,2,2026-11-23T10:27:21,done,493.5,0,8,0,15,0,101,1167263,32283,1199546,3.986034,77,2,4,0,4,
-kanban__team__r3,kanban,team,3,2026-11-23T10:35:44,done,232.6,0,8,0,15,0,98,714736,13957,728693,2.353563,86,2,4,1,5,
-pixel_board__baseline__r1,pixel_board,baseline,1,2026-11-23T11:35:58,done,136.0,0,8,0,14,1,33,731428,13036,744464,2.389824,32,0,0,0,0,
-pixel_board__baseline__r2,pixel_board,baseline,2,2026-11-23T11:38:26,done,124.6,0,8,0,14,1,33,721852,13028,734880,2.360976,32,0,0,0,0,
-pixel_board__team__r1,pixel_board,team,1,2026-11-23T11:40:41,done,275.2,0,8,0,15,0,83,764149,16048,780197,2.533167,74,1,4,0,4,
-pixel_board__team__r2,pixel_board,team,2,2026-11-23T11:45:27,done,484.9,0,8,0,15,0,89,849934,16974,866908,2.804412,80,4,4,0,4,
-park_waits__baseline__r1,park_waits,baseline,1,2026-11-28T12:14:06,done,0.1,1,0,-2,0,-2,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; 
-park_waits__baseline__r2,park_waits,baseline,2,2026-11-28T13:13:01,done,0.1,1,0,-2,0,-2,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; 
-park_waits__team__r1,park_waits,team,1,2026-11-28T13:33:03,done,0.1,1,0,-2,0,-2,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; 
-park_waits__team__r2,park_waits,team,2,2026-11-28T14:00:14,done,0.1,1,0,-2,0,-2,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; 
-nba_standings__baseline__r1,nba_standings,baseline,1,2026-11-28T14:20:16,done,0.1,1,0,-2,0,-2,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; 
-park_waits__baseline__r1,park_waits,baseline,1,2026-11-28T14:43:44,done,171.9,0,8,0,15,2,30,657885,16902,674787,2.227185,28,0,0,0,0,
-park_waits__baseline__r2,park_waits,baseline,2,2026-11-28T14:47:01,done,141.4,0,8,0,16,1,31,710058,17498,727556,2.392644,29,0,0,0,0,
-park_waits__team__r1,park_waits,team,1,2026-11-28T14:49:41,done,281.3,0,8,0,15,2,115,1455143,20090,1475233,4.666779,106,0,4,0,4,
-park_waits__team__r2,park_waits,team,2,2026-11-28T14:54:45,done,256.2,0,8,0,15,2,79,1052669,24280,1076949,3.522207,71,0,3,0,3,
-nba_standings__baseline__r1,nba_standings,baseline,1,2026-11-28T14:59:32,done,200.7,0,8,0,15,4,32,2818975,22509,2841484,8.79456,30,0,0,0,0,
-nba_standings__baseline__r2,nba_standings,baseline,2,2026-11-28T15:03:56,done,170.1,0,8,0,15,4,31,2801527,20017,2821544,8.704836,30,0,0,0,0,
-nba_standings__team__r1,nba_standings,team,1,2026-11-28T15:07:47,failed,91.2,1,,,,,16,907329,8186,915515,2.844777,15,0,4,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
-nba_standings__team__r2,nba_standings,team,2,2026-11-28T15:09:19,failed,4.8,1,,,,,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
-room_booking__baseline__r1,room_booking,baseline,1,2026-11-29T11:26:02,failed,3.1,1,,,,,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
-room_booking__baseline__r2,room_booking,baseline,2,2026-11-29T11:26:06,failed,2.8,1,,,,,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
-room_booking__baseline__r1,room_booking,baseline,1,2026-11-29T11:26:47,done,191.0,0,8,0,42,1,29,894216,26552,920768,3.080928,26,0,0,0,0,
-room_booking__baseline__r2,room_booking,baseline,2,2026-11-29T11:30:12,done,283.7,0,8,0,42,1,41,1565768,30115,1595883,5.149029,38,0,0,0,0,
-room_booking__team__r1,room_booking,team,1,2026-11-29T11:35:09,done,436.2,0,8,0,43,0,99,1528225,42144,1570369,5.216835,88,2,4,0,4,
-room_booking__team__r2,room_booking,team,2,2026-11-29T11:42:36,done,416.3,0,8,0,43,0,97,1448476,34935,1483411,4.869453,87,1,4,0,4,
+run_name,target,setting,repeat,started,status,wall_sec,agent_exit_code,visible_passed,visible_failed,hidden_passed,hidden_failed,models,llm_calls,input_tokens,output_tokens,total_tokens,cost_usd,tool_calls,tool_errors,plan_tasks,review_rejects,review_rounds,notes
+kanban__baseline__r1,kanban,baseline,1,2026-11-23T10:19:30,done,94.2,0,8,0,15,0,,32,513730,6802,520532,1.64322,30,0,0,0,0,
+kanban__baseline__r2,kanban,baseline,2,2026-11-23T10:21:14,done,89.0,0,8,0,15,0,,32,468643,4972,473615,1.480509,31,0,0,0,0,
+kanban__baseline__r3,kanban,baseline,3,2026-11-23T10:22:54,done,85.3,0,8,0,15,0,,30,449532,5964,455496,1.438056,28,0,0,0,0,
+kanban__team__r1,kanban,team,1,2026-11-23T10:24:28,done,164.8,0,8,0,15,0,,75,516354,7617,523971,1.663317,66,0,4,0,4,
+kanban__team__r2,kanban,team,2,2026-11-23T10:27:21,done,493.5,0,8,0,15,0,,101,1167263,32283,1199546,3.986034,77,2,4,0,4,
+kanban__team__r3,kanban,team,3,2026-11-23T10:35:44,done,232.6,0,8,0,15,0,,98,714736,13957,728693,2.353563,86,2,4,1,5,
+pixel_board__baseline__r1,pixel_board,baseline,1,2026-11-23T11:35:58,done,136.0,0,8,0,14,1,,33,731428,13036,744464,2.389824,32,0,0,0,0,
+pixel_board__baseline__r2,pixel_board,baseline,2,2026-11-23T11:38:26,done,124.6,0,8,0,14,1,,33,721852,13028,734880,2.360976,32,0,0,0,0,
+pixel_board__team__r1,pixel_board,team,1,2026-11-23T11:40:41,done,275.2,0,8,0,15,0,,83,764149,16048,780197,2.533167,74,1,4,0,4,
+pixel_board__team__r2,pixel_board,team,2,2026-11-23T11:45:27,done,484.9,0,8,0,15,0,,89,849934,16974,866908,2.804412,80,4,4,0,4,
+park_waits__baseline__r1,park_waits,baseline,1,2026-11-28T12:14:06,done,0.1,1,0,-2,0,-2,,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; 
+park_waits__baseline__r2,park_waits,baseline,2,2026-11-28T13:13:01,done,0.1,1,0,-2,0,-2,,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; 
+park_waits__team__r1,park_waits,team,1,2026-11-28T13:33:03,done,0.1,1,0,-2,0,-2,,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; 
+park_waits__team__r2,park_waits,team,2,2026-11-28T14:00:14,done,0.1,1,0,-2,0,-2,,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; 
+nba_standings__baseline__r1,nba_standings,baseline,1,2026-11-28T14:20:16,done,0.1,1,0,-2,0,-2,,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; 
+park_waits__baseline__r1,park_waits,baseline,1,2026-11-28T14:43:44,done,171.9,0,8,0,15,2,,30,657885,16902,674787,2.227185,28,0,0,0,0,
+park_waits__baseline__r2,park_waits,baseline,2,2026-11-28T14:47:01,done,141.4,0,8,0,16,1,,31,710058,17498,727556,2.392644,29,0,0,0,0,
+park_waits__team__r1,park_waits,team,1,2026-11-28T14:49:41,done,281.3,0,8,0,15,2,,115,1455143,20090,1475233,4.666779,106,0,4,0,4,
+park_waits__team__r2,park_waits,team,2,2026-11-28T14:54:45,done,256.2,0,8,0,15,2,,79,1052669,24280,1076949,3.522207,71,0,3,0,3,
+nba_standings__baseline__r1,nba_standings,baseline,1,2026-11-28T14:59:32,done,200.7,0,8,0,15,4,,32,2818975,22509,2841484,8.79456,30,0,0,0,0,
+nba_standings__baseline__r2,nba_standings,baseline,2,2026-11-28T15:03:56,done,170.1,0,8,0,15,4,,31,2801527,20017,2821544,8.704836,30,0,0,0,0,
+nba_standings__team__r1,nba_standings,team,1,2026-11-28T15:07:47,failed,91.2,1,,,,,,16,907329,8186,915515,2.844777,15,0,4,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+nba_standings__team__r2,nba_standings,team,2,2026-11-28T15:09:19,failed,4.8,1,,,,,,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+room_booking__baseline__r1,room_booking,baseline,1,2026-11-29T11:26:02,failed,3.1,1,,,,,,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+room_booking__baseline__r2,room_booking,baseline,2,2026-11-29T11:26:06,failed,2.8,1,,,,,,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+room_booking__baseline__r1,room_booking,baseline,1,2026-11-29T11:26:47,done,191.0,0,8,0,42,1,,29,894216,26552,920768,3.080928,26,0,0,0,0,
+room_booking__baseline__r2,room_booking,baseline,2,2026-11-29T11:30:12,done,283.7,0,8,0,42,1,,41,1565768,30115,1595883,5.149029,38,0,0,0,0,
+room_booking__team__r1,room_booking,team,1,2026-11-29T11:35:09,done,436.2,0,8,0,43,0,,99,1528225,42144,1570369,5.216835,88,2,4,0,4,
+room_booking__team__r2,room_booking,team,2,2026-11-29T11:42:36,done,416.3,0,8,0,43,0,,97,1448476,34935,1483411,4.869453,87,1,4,0,4,
+kanban__baseline_haiku__r1,kanban,baseline_haiku,1,2026-12-03T17:52:25,done,107.7,0,8,0,15,0,haiku-4-5-20251001-v1:0,57,1173629,5818,1179447,1.202719,55,0,0,0,0,
+kanban__baseline_haiku__r2,kanban,baseline_haiku,2,2026-12-03T17:54:22,done,127.3,0,8,0,15,0,haiku-4-5-20251001-v1:0,56,1433434,10504,1443938,1.485954,54,1,0,0,0,
+kanban__team_haiku__r1,kanban,team_haiku,1,2026-12-03T17:56:40,done,545.4,0,8,0,15,0,haiku-4-5-20251001-v1:0,202,2612538,24931,2637469,2.737193,191,4,5,0,5,
+kanban__team_haiku__r2,kanban,team_haiku,2,2026-12-03T18:05:54,failed,1789.1,1,,,,,haiku-4-5-20251001-v1:0,68,879650,12371,892021,0.941505,64,0,5,0,1,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+kanban__team_mixed__r1,kanban,team_mixed,1,2026-12-03T18:35:45,failed,0.5,1,,,,,sonnet-4-6,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+kanban__team_mixed__r2,kanban,team_mixed,2,2026-12-03T18:35:46,failed,4.5,1,,,,,sonnet-4-6,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+pixel_board__baseline_haiku__r1,pixel_board,baseline_haiku,1,2026-12-03T18:35:52,failed,0.7,1,,,,,haiku-4-5-20251001-v1:0,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+pixel_board__baseline_haiku__r2,pixel_board,baseline_haiku,2,2026-12-03T18:35:54,failed,0.4,1,,,,,haiku-4-5-20251001-v1:0,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+pixel_board__team_haiku__r1,pixel_board,team_haiku,1,2026-12-03T18:35:55,failed,0.4,1,,,,,haiku-4-5-20251001-v1:0,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+pixel_board__team_haiku__r2,pixel_board,team_haiku,2,2026-12-03T18:35:57,failed,0.4,1,,,,,haiku-4-5-20251001-v1:0,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+pixel_board__team_mixed__r1,pixel_board,team_mixed,1,2026-12-03T18:35:58,failed,0.4,1,,,,,sonnet-4-6,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+pixel_board__team_mixed__r2,pixel_board,team_mixed,2,2026-12-03T18:36:00,failed,0.4,1,,,,,sonnet-4-6,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+kanban__team_haiku__r2,kanban,team_haiku,2,2026-12-04T09:18:22,done,1252.3,0,8,0,15,0,haiku-4-5-20251001-v1:0,294,5170263,59800,5230063,5.469263,253,13,5,1,6,
+kanban__team_mixed__r1,kanban,team_mixed,1,2026-12-04T09:39:27,done,840.8,0,,,,,haiku-4-5-20251001-v1:0+sonnet-4-6,257,4196117,49902,4246019,4.928487,195,12,4,2,6,"eval error: Command '['npx', 'playwright', 'install', 'chromium']' timed out after 600 seconds; "
+kanban__team_mixed__r2,kanban,team_mixed,2,2026-12-04T10:03:29,done,395.6,0,8,0,15,0,haiku-4-5-20251001-v1:0+sonnet-4-6,163,2661337,33165,2694502,3.186054,139,13,4,1,5,
+pixel_board__baseline_haiku__r1,pixel_board,baseline_haiku,1,2026-12-04T10:10:13,failed,41.0,1,,,,,haiku-4-5-20251001-v1:0,9,52283,424,52707,0.054403,9,1,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+pixel_board__baseline_haiku__r2,pixel_board,baseline_haiku,2,2026-12-04T10:10:55,done,151.9,0,8,0,14,1,haiku-4-5-20251001-v1:0,45,998972,16916,1015888,1.083552,42,1,0,0,0,
+pixel_board__team_haiku__r1,pixel_board,team_haiku,1,2026-12-04T10:13:39,done,398.0,0,8,0,14,1,haiku-4-5-20251001-v1:0,187,3091397,30945,3122342,3.246122,175,0,5,0,5,
+pixel_board__team_haiku__r2,pixel_board,team_haiku,2,2026-12-04T10:20:29,done,8774.9,0,8,0,14,1,haiku-4-5-20251001-v1:0,205,3664099,40914,3705013,3.868669,193,5,5,0,5,
+pixel_board__baseline_haiku__r1,pixel_board,baseline_haiku,1,2026-12-04T12:51:06,done,95.2,0,8,0,14,1,haiku-4-5-20251001-v1:0,38,743548,13735,757283,0.812223,36,1,0,0,0,
+pixel_board__team_mixed__r1,pixel_board,team_mixed,1,2026-12-04T12:52:56,done,623.0,0,8,0,11,4,haiku-4-5-20251001-v1:0+sonnet-4-6,203,2888253,52231,2940484,4.300144,185,26,4,4,7,
+pixel_board__team_mixed__r2,pixel_board,team_mixed,2,2026-12-04T13:03:38,done,593.3,0,8,0,14,1,haiku-4-5-20251001-v1:0+sonnet-4-6,290,3681675,60073,3741748,5.047406,252,30,4,4,8,
+room_booking__baseline_haiku__r1,room_booking,baseline_haiku,1,2026-12-04T13:13:47,failed,182.0,1,,,,,haiku-4-5-20251001-v1:0,49,1501777,36422,1538199,1.683887,33,20,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+room_booking__baseline_haiku__r2,room_booking,baseline_haiku,2,2026-12-04T13:16:50,failed,4.6,1,,,,,haiku-4-5-20251001-v1:0,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+room_booking__team_haiku__r1,room_booking,team_haiku,1,2026-12-04T13:16:55,failed,19.0,1,,,,,haiku-4-5-20251001-v1:0,1,2867,2579,5446,0.015762,0,0,6,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+room_booking__team_haiku__r2,room_booking,team_haiku,2,2026-12-04T13:17:15,failed,1.2,1,,,,,haiku-4-5-20251001-v1:0,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+room_booking__team_mixed__r1,room_booking,team_mixed,1,2026-12-04T13:17:18,failed,23.1,1,,,,,haiku-4-5-20251001-v1:0+sonnet-4-6,1,2868,1930,4798,0.037554,0,0,4,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+room_booking__team_mixed__r2,room_booking,team_mixed,2,2026-12-04T13:17:42,failed,24.8,1,,,,,haiku-4-5-20251001-v1:0+sonnet-4-6,3,12345,2416,14761,0.053171,2,0,4,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+order_flow__baseline__r1,order_flow,baseline,1,2026-12-05T09:47:03,done,116.0,0,11,0,27,0,sonnet-4-6,30,613898,10640,624538,2.001294,29,0,0,0,0,
+order_flow__baseline__r2,order_flow,baseline,2,2026-12-05T09:49:11,done,104.3,0,11,0,27,0,sonnet-4-6,28,569543,10851,580394,1.871394,27,0,0,0,0,
+order_flow__team__r1,order_flow,team,1,2026-12-05T09:51:06,done,233.0,0,11,0,27,0,sonnet-4-6,73,923389,21557,944946,3.093522,64,0,4,0,4,
+order_flow__team__r2,order_flow,team,2,2026-12-05T09:55:09,done,305.0,0,11,0,27,0,sonnet-4-6,82,981796,20791,1002587,3.257253,73,1,4,0,4,
+order_flow__team_v2__r1,order_flow,team_v2,1,2026-12-05T10:00:24,done,371.4,0,11,0,25,2,sonnet-4-6,125,1521845,37466,1559311,5.127525,113,0,4,0,4,
+order_flow__team_v2__r2,order_flow,team_v2,2,2026-12-05T10:06:45,done,311.9,0,11,0,25,2,sonnet-4-6,104,1258535,28181,1286716,4.19832,94,0,4,0,4,

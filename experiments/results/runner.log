@@ -95,3 +95,79 @@
 [11:42:36] === room_booking__team__r2 ===
 [11:49:43]   -> visible 8/0 hidden 43/0 tokens=1483411 cost~$4.869453 rejects=0 416.3s
 [11:49:43] all done
+[17:52:25] 12 runs planned, 0 already done
+[17:52:25] === kanban__baseline_haiku__r1 ===
+[17:54:22]   -> visible 8/0 hidden 15/0 tokens=1179447 cost~$1.202719 rejects=0 107.7s
+[17:54:22] === kanban__baseline_haiku__r2 ===
+[17:56:40]   -> visible 8/0 hidden 15/0 tokens=1443938 cost~$1.485954 rejects=0 127.3s
+[17:56:40] === kanban__team_haiku__r1 ===
+[18:05:54]   -> visible 8/0 hidden 15/0 tokens=2637469 cost~$2.737193 rejects=0 545.4s
+[18:05:54] === kanban__team_haiku__r2 ===
+[18:35:45]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[18:35:45] === kanban__team_mixed__r1 ===
+[18:35:46]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[18:35:46] === kanban__team_mixed__r2 ===
+[18:35:52]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[18:35:52] === pixel_board__baseline_haiku__r1 ===
+[18:35:54]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[18:35:54] === pixel_board__baseline_haiku__r2 ===
+[18:35:55]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[18:35:55] === pixel_board__team_haiku__r1 ===
+[18:35:57]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[18:35:57] === pixel_board__team_haiku__r2 ===
+[18:35:58]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[18:35:58] === pixel_board__team_mixed__r1 ===
+[18:36:00]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[18:36:00] === pixel_board__team_mixed__r2 ===
+[18:36:01]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[18:36:01] all done
+[09:18:22] 18 runs planned, 3 already done
+[09:18:22] === kanban__team_haiku__r2 ===
+[09:39:27]   -> visible 8/0 hidden 15/0 tokens=5230063 cost~$5.469263 rejects=1 1252.3s
+[09:39:27] === kanban__team_mixed__r1 ===
+[10:03:29]   -> visible / hidden / tokens=4246019 cost~$4.928487 rejects=2 840.8s
+[10:03:29] === kanban__team_mixed__r2 ===
+[10:10:13]   -> visible 8/0 hidden 15/0 tokens=2694502 cost~$3.186054 rejects=1 395.6s
+[10:10:13] === pixel_board__baseline_haiku__r1 ===
+[10:10:55]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[10:10:55] === pixel_board__baseline_haiku__r2 ===
+[10:13:39]   -> visible 8/0 hidden 14/1 tokens=1015888 cost~$1.083552 rejects=0 151.9s
+[10:13:39] === pixel_board__team_haiku__r1 ===
+[10:20:29]   -> visible 8/0 hidden 14/1 tokens=3122342 cost~$3.246122 rejects=0 398.0s
+[10:20:29] === pixel_board__team_haiku__r2 ===
+[12:46:55]   -> visible 8/0 hidden 14/1 tokens=3705013 cost~$3.868669 rejects=0 8774.9s
+[12:46:55] === pixel_board__team_mixed__r1 ===
+[12:51:06] 18 runs planned, 9 already done
+[12:51:06] === pixel_board__baseline_haiku__r1 ===
+[12:52:56]   -> visible 8/0 hidden 14/1 tokens=757283 cost~$0.812223 rejects=0 95.2s
+[12:52:56] === pixel_board__team_mixed__r1 ===
+[13:03:38]   -> visible 8/0 hidden 11/4 tokens=2940484 cost~$4.300144 rejects=4 623.0s
+[13:03:38] === pixel_board__team_mixed__r2 ===
+[13:13:47]   -> visible 8/0 hidden 14/1 tokens=3741748 cost~$5.047406 rejects=4 593.3s
+[13:13:47] === room_booking__baseline_haiku__r1 ===
+[13:16:50]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[13:16:50] === room_booking__baseline_haiku__r2 ===
+[13:16:55]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[13:16:55] === room_booking__team_haiku__r1 ===
+[13:17:15]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[13:17:15] === room_booking__team_haiku__r2 ===
+[13:17:18]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[13:17:18] === room_booking__team_mixed__r1 ===
+[13:17:42]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[13:17:42] === room_booking__team_mixed__r2 ===
+[13:18:08]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[13:18:08] all done
+[09:47:03] 6 runs planned, 0 already done
+[09:47:03] === order_flow__baseline__r1 ===
+[09:49:11]   -> visible 11/0 hidden 27/0 tokens=624538 cost~$2.001294 rejects=0 116.0s
+[09:49:11] === order_flow__baseline__r2 ===
+[09:51:06]   -> visible 11/0 hidden 27/0 tokens=580394 cost~$1.871394 rejects=0 104.3s
+[09:51:06] === order_flow__team__r1 ===
+[09:55:09]   -> visible 11/0 hidden 27/0 tokens=944946 cost~$3.093522 rejects=0 233.0s
+[09:55:09] === order_flow__team__r2 ===
+[10:00:24]   -> visible 11/0 hidden 27/0 tokens=1002587 cost~$3.257253 rejects=0 305.0s
+[10:00:24] === order_flow__team_v2__r1 ===
+[10:06:45]   -> visible 11/0 hidden 25/2 tokens=1559311 cost~$5.127525 rejects=0 371.4s
+[10:06:45] === order_flow__team_v2__r2 ===
+[10:12:07]   -> visible 11/0 hidden 25/2 tokens=1286716 cost~$4.19832 rejects=0 311.9s
+[10:12:07] all done

@@ -17,6 +17,8 @@ each one separately against executable tests:
 Everything plugs into one **event stream** (`.waa/events.jsonl`, see [docs/EVENTS.md](docs/EVENTS.md)),
 so the features integrate without touching each other's code.
 
+> **Results so far:** [docs/RESULTS.md](docs/RESULTS.md) — single agent vs team on six benchmarks, cost-matched Haiku arms, reviewer v2.
+
 ## Repository map
 
 ```
