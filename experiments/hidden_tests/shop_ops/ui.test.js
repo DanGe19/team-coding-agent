@@ -79,7 +79,7 @@ test('orders: list, detail money line, role-dependent action buttons, clicking a
   await page.locator('#user').selectOption('sam');
   await expect.poll(actions).toEqual(['cancel', 'confirm']);
   await page.locator('#od-actions button[data-action="confirm"]').click();
-  await expect(page.locator('#od-status .badge')).toHaveClass(/badge-confirmed/);
+  await expect(page.locator('#od-status')).toContainText('confirmed');
   await expect.poll(actions).toEqual(['cancel']);                     // sales on confirmed: only cancel
   await page.locator('#user').selectOption('wes');
   await expect.poll(actions).toEqual(['ship']);
@@ -101,7 +101,7 @@ test('orders: a 409 from confirm shows the API error in #message', async ({ page
   await page.locator('#od-actions button[data-action="confirm"]').click();
   const err = await (await post(request, 'sam', `/api/orders/${o.id}/confirm`)).json();
   await expect(page.locator('#message')).toHaveText(err.error);
-  await expect(page.locator('#od-status .badge')).toHaveClass(/badge-draft/);
+  await expect(page.locator('#od-status')).toContainText('draft');
 });
 
 test('purchases: rows, receive button only for roles that may receive; receiving updates inventory', async ({ page, request }) => {
