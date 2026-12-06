@@ -24,6 +24,7 @@ and hidden API test passes against it.
 | nba_standings | new | derived statistics, tie-break rules, deletions roll back | 5 api + 3 ui | 12 api + 7 ui |
 | pixel_board | new | undo/redo history, flood fill, pixel geometry | 5 api + 3 ui | 8 api + 7 ui |
 | room_booking | new | **ten interacting rules** (grid, overlap, capacity, user double-booking, quota, blackouts, updates, cancel, recurring series, error precedence) | 5 api + 3 ui | 36 api + 7 ui |
+| shop_ops | new | **scale**: 8 interdependent modules (products, suppliers/POs with moving-average cost, two-warehouse inventory with reservations/transfers, customers/coupons, order state machine with atomic allocation, returns, reports, audit log) + a 5-view UI; ~60 rules | 8 api + 3 ui | 31 api + 6 ui |
 | order_flow | new | **order state machine**: 9 states, 9 actions, who-may rules, preconditions, 5-level error precedence, idempotency keys, cents arithmetic with half-up rounding, exact UI formats | 8 api + 3 ui | 21 api + 6 ui |
 
 ## kanban — three-column board
@@ -86,6 +87,19 @@ show only the buttons legal for the selected actor, format money with thousands 
 render history newest-first with user names. Designed after we saw that the earlier tasks were
 solved nearly perfectly by a single agent: the difficulty is rule precision, not code volume.
 Reference passes all 38 tests three times in a row.
+
+## shop_ops — a back-office system (the "scale" task)
+
+Built after order_flow showed that rule *precision* alone does not separate a single agent from
+a team: a single Sonnet pass handled ~35 exact rules in two minutes with budget to spare. shop_ops
+raises *size* instead: eight modules that depend on each other (receiving a purchase order moves the
+moving-average cost that the valuation report uses; confirming an order reserves stock that
+transfers must respect; returns restock in reverse allocation order; every mutation lands in a
+filterable audit log), a cross-cutting role check on every endpoint, and a five-view UI. The spec is
+~190 lines / ~60 rules; the reference is ~430 lines of server code. The hypothesis under test is
+that a single pass starts to miss or contradict things at this size, which is where a planner
+(decomposition) and a reviewer (per-module checks) could matter. Reference passes all 48 tests
+three times in a row.
 
 ## Bug-fix tasks (`targets/bugfix_*`)
 
