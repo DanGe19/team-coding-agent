@@ -83,6 +83,7 @@ class BedrockLanguageModel(LanguageModel):
         self.model_name = model_name
         self.temperature = 0.0
         self.max_tokens = 6000
+        self.stop_sequences = ["</tool_call>"]   # the agent's tool-call protocol; one-shot mode clears it
         self.usage = Usage(model_name, pricing)
         self._last_latency_ms = 0.0
 
@@ -137,7 +138,8 @@ class BedrockLanguageModel(LanguageModel):
             }
             if system:
                 request["system"] = system
-            request["inferenceConfig"]["stopSequences"] = ["</tool_call>"]
+            if self.stop_sequences:
+                request["inferenceConfig"]["stopSequences"] = list(self.stop_sequences)
             response = self._converse_with_backoff(request)
             u = response.get("usage", {}) or {}
             self.usage.record(

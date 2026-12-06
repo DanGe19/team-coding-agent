@@ -38,3 +38,21 @@ Re-running resumes: finished rows in results.csv are skipped. `--force` redoes t
 
 Create `experiments/hidden_tests/<target>/` with `ui.test.js` (Playwright, server on :3000)
 and/or `api.test.js` (Jest + Supertest, `require('../../index')`). Keep them out of `targets/`.
+
+
+## One-shot baseline and requirement coverage (added 2026-12-06)
+
+`--settings oneshot` runs the *LLM-only* baseline used by Donato et al. 2026: one call, the whole
+project in a single response (`<file>` blocks), no tools, no tests, no second turn. The harness only
+writes the files and runs `npm install`. Comparing `oneshot` vs `baseline` vs `team` separates the
+gain of *iterating with tools* from the gain of *role division*.
+
+`experiments/coverage.py` adds a secondary metric: the fraction of atomic requirements (extracted
+once per task into `experiments/requirements/<task>.json`, human-reviewed) that an LLM judge finds
+implemented in the run's source. It is a reading-based metric and therefore weaker than the hidden
+tests; report it alongside, never instead.
+
+```bash
+python experiments/coverage.py extract shop_ops                    # once; review the JSON
+python experiments/coverage.py judge-all shop_ops --update-results # adds req_* columns to results.*
+```
