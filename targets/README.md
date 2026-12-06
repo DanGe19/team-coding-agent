@@ -96,7 +96,7 @@ raises *size* instead: eight modules that depend on each other (receiving a purc
 moving-average cost that the valuation report uses; confirming an order reserves stock that
 transfers must respect; returns restock in reverse allocation order; every mutation lands in a
 filterable audit log), a cross-cutting role check on every endpoint, and a five-view UI. The spec is
-~190 lines / ~60 rules; the reference is ~430 lines of server code. The hypothesis under test is
+~160 dense lines / ~60 rules; the reference is ~430 lines of server code. The hypothesis under test is
 that a single pass starts to miss or contradict things at this size, which is where a planner
 (decomposition) and a reviewer (per-module checks) could matter. Reference passes all 48 tests
 three times in a row.
