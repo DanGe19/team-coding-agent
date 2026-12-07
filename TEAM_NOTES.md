@@ -103,6 +103,7 @@ runs out of turns, and no verdict = REJECT. Experiment settings: `team_v2`, `tea
 | room_booking | new | 5 api + 3 ui | 36 api + 7 ui in experiments/hidden_tests/room_booking |
 | order_flow | new | 8 api + 3 ui | 21 api + 6 ui in experiments/hidden_tests/order_flow |
 | shop_ops | new | 8 api + 3 ui | 31 api + 6 ui in experiments/hidden_tests/shop_ops |
+| shop_ops_xl | new | 9 api + 3 ui | 45 api + 9 ui in experiments/hidden_tests/shop_ops_xl |
 
 What each new task stresses: kanban = CRUD + ordering invariants; park_waits = tick-based
 state machine + map/visual layout; nba_standings = derived statistics + tie-break rules;

@@ -24,6 +24,7 @@ and hidden API test passes against it.
 | nba_standings | new | derived statistics, tie-break rules, deletions roll back | 5 api + 3 ui | 12 api + 7 ui |
 | pixel_board | new | undo/redo history, flood fill, pixel geometry | 5 api + 3 ui | 8 api + 7 ui |
 | room_booking | new | **ten interacting rules** (grid, overlap, capacity, user double-booking, quota, blackouts, updates, cancel, recurring series, error precedence) | 5 api + 3 ui | 36 api + 7 ui |
+| shop_ops_xl | new | **XL scale**: shop_ops + 8 more modules (simulated clock, bundles, loyalty tiers, backorders with auto-fill on receipt, invoices & payments gating shipment, shipments with tracking events, price history & scheduled changes, role notifications); ~130 rules, 8-view UI | 9 api + 3 ui | 45 api + 9 ui |
 | shop_ops | new | **scale**: 8 interdependent modules (products, suppliers/POs with moving-average cost, two-warehouse inventory with reservations/transfers, customers/coupons, order state machine with atomic allocation, returns, reports, audit log) + a 5-view UI; ~60 rules | 8 api + 3 ui | 31 api + 6 ui |
 | order_flow | new | **order state machine**: 9 states, 9 actions, who-may rules, preconditions, 5-level error precedence, idempotency keys, cents arithmetic with half-up rounding, exact UI formats | 8 api + 3 ui | 21 api + 6 ui |
 
@@ -100,6 +101,16 @@ filterable audit log), a cross-cutting role check on every endpoint, and a five-
 that a single pass starts to miss or contradict things at this size, which is where a planner
 (decomposition) and a reviewer (per-module checks) could matter. Reference passes all 48 tests
 three times in a row.
+
+## shop_ops_xl — the XL point on the size axis
+
+Strictly a superset of shop_ops: its spec is shop_ops' text with eight modules appended and a few
+rules widened (ship needs a paid invoice, money has a tier discount, lines can be bundles). The new
+modules are chosen to cross-cut the old ones: receiving a purchase order auto-fills backorders,
+which creates invoices and notifications; a shipment's `delivered` event upgrades the customer's
+tier, which changes the discount on their *next* order; moving the clock applies scheduled prices,
+which changes bundle prices computed on read. Spec ≈ 4,700 words (shop_ops 2,450), reference ≈ 725
+server lines (shop_ops 440), 63 tests in all; reference passes them three times in a row.
 
 ## Bug-fix tasks (`targets/bugfix_*`)
 
