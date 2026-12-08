@@ -1,0 +1,53 @@
+{
+  "enabled": true,
+  "mode": "both",
+  "max_rounds": 2,
+  "gate_fired": true,
+  "checks": 1,
+  "rounds": 0,
+  "errors": 0,
+  "issues_first": 0,
+  "issues_last": 0,
+  "first_verdict": "pass",
+  "final_verdict": "pass",
+  "usage": {
+    "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+    "cost_is_estimate": true,
+    "calls": 3,
+    "input_tokens": 7808,
+    "output_tokens": 1548,
+    "total_tokens": 9356,
+    "latency_ms": 10448.0,
+    "cost_usd": 0.015548,
+    "role": "vision",
+    "log": "vision",
+    "checks": 1,
+    "rounds": 0
+  },
+  "history": [
+    {
+      "check": 1,
+      "turn": 35,
+      "verdict": "pass",
+      "rejected": false,
+      "issues": [],
+      "shots": [
+        ".waa/shots/r1_board_1280_1.png",
+        ".waa/shots/r1_board_800_1.png"
+      ],
+      "findings": 0,
+      "usage": {
+        "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+        "cost_is_estimate": true,
+        "calls": 3,
+        "input_tokens": 7808,
+        "output_tokens": 1548,
+        "total_tokens": 9356,
+        "latency_ms": 10448.0,
+        "cost_usd": 0.015548
+      },
+      "problems": [],
+      "sec": 15.5
+    }
+  ]
+}

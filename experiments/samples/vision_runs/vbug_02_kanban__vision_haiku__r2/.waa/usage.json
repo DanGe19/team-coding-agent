@@ -1,0 +1,30 @@
+[
+  {
+    "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+    "cost_is_estimate": true,
+    "calls": 39,
+    "input_tokens": 623058,
+    "output_tokens": 9694,
+    "total_tokens": 632752,
+    "latency_ms": 83237.0,
+    "cost_usd": 0.671528,
+    "role": "agent",
+    "log": "agent",
+    "turns": 39,
+    "terminated": true
+  },
+  {
+    "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+    "cost_is_estimate": true,
+    "calls": 5,
+    "input_tokens": 14549,
+    "output_tokens": 3617,
+    "total_tokens": 18166,
+    "latency_ms": 23675.0,
+    "cost_usd": 0.032634,
+    "role": "vision",
+    "log": "vision",
+    "checks": 2,
+    "rounds": 1
+  }
+]
