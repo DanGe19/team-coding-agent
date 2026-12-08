@@ -27,7 +27,7 @@ visible and hidden test of a new task against its reference solution (API + UI).
 | tests/test_testing_tools.py | 10 | pass (installs Playwright) |
 | tests/test_team_mock.py | 4 | pass (team mode, mock LLM) |
 | tests/test_events.py | 3 | pass (event stream) |
-| tests/test_dashboard.py | 6 | pass (dashboard server, no browser) |
+| tests/test_dashboard.py | 11 | pass (dashboard server, demo runs, final score from test reports, page numbers via Node; no browser) |
 
 Run one with `python tests/<file>.py`.
 
@@ -43,11 +43,16 @@ Watch a run live. The dashboard does not start by itself: it runs in its own ter
 
 ```bash
 mkdir -p experiments/runs && cp -R targets/kanban experiments/runs/kanban-live   # working copy (why: below)
-python -m waa.dashboard experiments/runs/kanban-live --open    # terminal 1: opens http://127.0.0.1:8765/
+python -m waa.dashboard experiments/runs --open                # terminal 1: opens http://127.0.0.1:8765/
 waa --working-dir experiments/runs/kanban-live --team          # terminal 2: needs AWS_BEARER_TOKEN_BEDROCK
 ```
-Give the dashboard the same folder as `waa --working-dir`. The page waits for the first event, then
-updates every second. Work in a copy, not in `targets/<task>`: `waa` builds the app inside its working
+Start the dashboard on the parent folder, `experiments/runs`. It lists every recorded run below it in
+the **Folder** dropdown, so one dashboard covers all your runs and you never restart it for a new task.
+A new run's folder appears a few seconds after its first event. The page opens on the most recently
+active folder and then stays on the folder it is showing, so pick the new run from the dropdown
+(the first run ever recorded is selected for you). It updates every second.
+
+Work in a copy, not in `targets/<task>`: `waa` builds the app inside its working
 dir, and `run_experiments.py` copies everything in `targets/<task>` except logs, usage files and
 `node_modules` into each experiment run, so leftover app files would give later runs a head start.
 `experiments/runs/` is gitignored.
@@ -55,23 +60,59 @@ dir, and `run_experiments.py` copies everything in `targets/<task>` except logs,
 Other ways to start it:
 
 ```bash
-python -m waa.dashboard experiments/runs   # every recorded run below a folder, in the Folder dropdown
-python -m waa.dashboard                    # the same, searching the current directory
-python -m waa.dashboard --demo --open      # synthetic team run, no API key needed
+python -m waa.dashboard experiments/runs/kanban-live   # one run folder only (same folder as `waa --working-dir`);
+                                                       # nothing else in the dropdown, good for a demo or recording
+python -m waa.dashboard                                # every recorded run below the current directory
+python -m waa.dashboard --demo --open                  # synthetic one-shot run, then a team run; no API key needed
 ```
 `--port` changes the port and `--help` lists every option. While `run_experiments.py` is running, each
-new run appears in the Folder dropdown within a few seconds; pick it there, because the page stays on
-the folder it is showing.
+new run appears in the Folder dropdown the same way.
 
 Replay needs no extra step. Every `waa` run records itself by appending each event to
-`.waa/events.jsonl` as it happens, and the page is drawn from that file alone: the live view reads it
+`.waa/events.jsonl` as it happens, and everything but the Final score card is drawn from that file alone: the live view reads it
 as it grows, and Play or the scrubber redraws from the same events up to a chosen point. Any folder
 that still has its `events.jsonl` can be replayed later, on any machine. Event types the page does not
-know yet (`screenshot`, `memory_*`) appear in the timeline as plain rows.
+know yet (`screenshot`, `visual_check`) appear in the timeline as plain rows.
+
+What the page shows for each feature:
+
+- **Reviewer v2**: under each task, every review round lists its spec checks (pass or fail, the method,
+  the evidence). A review that returned no verdict is marked, and the tiles count checks and missing verdicts.
+- **Per-role models**: the header names the model next to the run picker (each distinct one if roles differ;
+  hover for the full id per role). The cost panel names it too, once if every role used the same one, per role if not.
+- **One-shot mode**: the run is labelled one-shot in the Run list. Its cost and tokens appear when the run
+  ends, because one-shot reports usage only in `run_end`.
+- **Memory**: a Memory card (only for runs with memory on) lists the lessons given to the run and the
+  lessons learned from it; the lesson-writing call has its own row in the cost panel.
+- **Hidden tests**: a Final score card shows hidden and visible tests passed (API and UI), with the name and
+  first error lines of each failing test. Details below.
+
+**Final score.** The Tests card shows only what the agent ran itself. The hidden tests are run afterwards, by
+`experiments/run_experiments.py` (every experiment run) or by hand for a folder you ran yourself:
+
+```bash
+python experiments/evaluate_dir.py experiments/runs/kanban-live kanban   # task name needed: the folder is not named kanban__...
+```
+Either one leaves the test runners' reports in the run folder (`.waa/jest_report_{visible,hidden}.json`,
+`.waa/pw_report_{visible,hidden}.json`). The dashboard only reads those four files; it never runs a test, and
+scoring writes no events. The card picks the score up within a few seconds, and its counts are the ones in
+`results.csv`. Three cases it points out:
+
+- *Not scored yet*: the card shows the exact command for that folder. Score while no agent is running: the
+  scorer uses port 3000 and stops other `node index.js` servers.
+- *Out of date*: the folder has events newer than the score (the agent ran there again).
+- *A test file could not run* (for example the app fails to load): the runner counts that as 0 passed and
+  0 failed, so the card says so and gives the reason.
+
+The score belongs to the folder, so with several runs in one folder it is the score after the latest one.
+In `--demo` the score is made up and the card says so.
+
+The demo covers all five, so each can be checked without a key.
 
 Code: `waa/dashboard/` (`server.py` serves and tails, `static/model.js` turns events into numbers,
-`static/app.js` draws them, `demo.py` writes the synthetic run). No extra dependencies, no build step,
-and no changes to the agent: the server tails the file from its own process.
+`static/app.js` draws them, `score.py` reads the scorer's test reports, `demo.py` writes the synthetic runs). No extra dependencies, no build step,
+and no changes to the agent: the server tails the file from its own process. `tests/dashboard_model_check.mjs`
+checks `model.js` with Node; `tests/test_dashboard.py` runs it and skips that one test if Node is missing.
 
 ## Team mode (planner / coder / reviewer)
 

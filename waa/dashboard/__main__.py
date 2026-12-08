@@ -21,7 +21,8 @@ def main(argv=None) -> int:
     ap.add_argument("--host", default="127.0.0.1", help="default 127.0.0.1 (this machine only)")
     ap.add_argument("--open", action="store_true", help="open the page in the default browser")
     ap.add_argument("--demo", action="store_true",
-                    help="play a synthetic team run, to try the live view without an API key")
+                    help="play a synthetic one-shot run and then a team run, with a made-up final "
+                         "score, to try the page without an API key")
     ap.add_argument("--demo-speed", type=float, default=1.0, help="2 = twice as fast (default 1)")
     args = ap.parse_args(argv)
 
@@ -48,8 +49,9 @@ def main(argv=None) -> int:
     print(f"Mission control: {url}   (Ctrl+C to stop)", flush=True)
     print("Watching: " + ", ".join(str(r) for r in roots), flush=True)
     if demo_dir:
-        from .demo import play
-        threading.Thread(target=play, args=(demo_dir, max(args.demo_speed, 0.1)), daemon=True).start()
+        from .demo import play_all
+        server.synthetic.add(demo_dir.resolve())
+        threading.Thread(target=play_all, args=(demo_dir, max(args.demo_speed, 0.1)), daemon=True).start()
     if args.open:
         webbrowser.open(url)
     try:

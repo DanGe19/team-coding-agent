@@ -1,10 +1,14 @@
-"""Dashboard server: folder discovery, tailing events.jsonl, HTTP API, demo stream (no browser needed)."""
-import json, shutil, sys, tempfile, threading, unittest, urllib.error, urllib.parse, urllib.request
+"""Dashboard: folder discovery, tailing events.jsonl, HTTP API, demo streams, the final score
+read from the scorer's test reports, and the page's numbers (static/model.js, run with Node).
+No browser needed."""
+import json, shutil, subprocess, sys, tempfile, threading, unittest, urllib.error, urllib.parse, urllib.request
+from datetime import datetime
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from waa.dashboard import server as dashboard
-from waa.dashboard.demo import play
+from waa.dashboard.demo import HAIKU, SONNET, play, play_all, play_oneshot, write_demo_score
+from waa.dashboard.score import guess_task, read_score, score_command
 from waa.dashboard.server import discover, events_path, make_server, read_events
 from waa.events import EventLog, EVENT_TYPES
 
@@ -137,14 +141,183 @@ class TestDashboard(unittest.TestCase):
         self.assertTrue(all(e["type"] in EVENT_TYPES for e in events))
         self.assertEqual((events[0]["type"], events[-1]["type"]), ("team_start", "team_end"))
         self.assertEqual([e["seq"] for e in events], list(range(1, len(events) + 1)))
-        verdicts = [e["data"]["verdict"] for e in events if e["type"] == "review_verdict"]
-        self.assertEqual(verdicts, ["REJECT", "APPROVE", "APPROVE", "REJECT", "APPROVE"])
+        verdicts = [e["data"] for e in events if e["type"] == "review_verdict"]
+        self.assertEqual([v["verdict"] for v in verdicts], ["REJECT", "APPROVE", "REJECT", "APPROVE", "REJECT", "APPROVE"])
+        # reviewer v2: spec checks with evidence, and one review that returned no verdict
+        self.assertEqual(events[0]["data"]["config"]["reviewer_version"], 2)
+        self.assertEqual([v.get("malformed", False) for v in verdicts], [False, False, True, False, False, False])
+        checks = [c for v in verdicts for c in v.get("checks", [])]
+        self.assertEqual({c["result"] for c in checks}, {"pass", "fail"})
+        self.assertTrue(all(c["rule"] and c["method"] and c["evidence"] for c in checks))
+        self.assertTrue(all(any(c["result"] == "fail" for c in v["checks"]) == (v["verdict"] == "REJECT")
+                            for v in verdicts if not v.get("malformed")))
+        # per-role models: the coder runs on the cheaper one
+        models = {e["role"]: e["data"]["usage"]["model"] for e in events if e["type"] == "run_end"}
+        self.assertEqual(models, {"planner": SONNET, "coder": HAIKU, "reviewer": SONNET})
+        self.assertEqual(events[0]["data"]["config"]["coder_model"], HAIKU)
+        # memory: retrieved right after team_start, stored right before team_end
+        self.assertEqual([e["type"] for e in events if e["type"].startswith("memory_")], ["memory_retrieved", "memory_stored"])
+        self.assertEqual((events[2]["type"], events[-2]["type"], events[-2]["role"]), ("memory_retrieved", "memory_stored", "memory"))
+        self.assertIn("memory", events[-1]["data"]["usage_by_role"])
         self.assertTrue(any(e["type"] == "test_result" and not e["data"]["passed"] for e in events))
         self.assertTrue(any(e["type"] == "tool_result" and not e["data"]["ok"] for e in events))
         # the running total the page adds up equals what the run reports at the end
         spent = sum(e["data"]["usage"]["cost_usd"] for e in events if e["type"] == "llm_response")
         self.assertAlmostEqual(spent, events[-1]["data"]["usage_total"]["cost_usd"], places=6)
         self.assertEqual(read_events(self.path)["events"], events)
+
+    def test_demo_oneshot_stream_matches_oneshot_mode(self):
+        play_oneshot(self.run, speed=0)
+        events = EventLog.read(self.run)
+        self.assertTrue(all(e["type"] in EVENT_TYPES for e in events))
+        self.assertEqual((events[0]["type"], events[0]["data"]["mode"], events[-1]["type"]), ("run_start", "oneshot", "run_end"))
+        self.assertEqual({e["role"] for e in events}, {"oneshot"})
+        # as in waa/oneshot.py: the model call carries no usage, the run's end does
+        response = next(e for e in events if e["type"] == "llm_response")
+        self.assertNotIn("usage", response["data"])
+        self.assertGreater(events[-1]["data"]["usage"]["cost_usd"], 0)
+
+    def test_demo_writes_two_runs_into_one_folder(self):
+        play_all(self.run, speed=0)
+        events = EventLog.read(self.run)
+        run_ids = list(dict.fromkeys(e["run_id"] for e in events))
+        self.assertEqual(len(run_ids), 2)
+        self.assertEqual([e["seq"] for e in events], list(range(1, len(events) + 1)))
+        first, second = ([e for e in events if e["run_id"] == r] for r in run_ids)
+        self.assertEqual((first[0]["type"], first[-1]["type"]), ("run_start", "run_end"))
+        self.assertEqual((second[0]["type"], second[-1]["type"]), ("team_start", "team_end"))
+
+    # ------------------------------------------------------------ final score
+    # Report shapes below are cut down from real ones: Jest --json and Playwright's json
+    # reporter, as experiments/run_experiments.py leaves them in <run>/.waa/ after scoring.
+
+    def report(self, name: str, data):
+        (self.run / ".waa" / name).write_text(data if isinstance(data, str) else json.dumps(data))
+
+    def test_score_follows_the_runner_reports(self):
+        hidden = self.root / "hidden_tests"
+        for task in ("kanban", "shop_ops", "shop_ops_xl"):
+            (hidden / task).mkdir(parents=True)
+        self.assertEqual(read_score(self.run, "runs/kanban__team__r1", hidden),
+                         {"scored": False, "scored_at": None, "sets": [],
+                          "command": "python experiments/evaluate_dir.py runs/kanban__team__r1"})
+
+        tests = self.run / "tests"
+        self.report("jest_report_hidden.json", {
+            "numPassedTests": 2, "numFailedTests": 1, "numRuntimeErrorTestSuites": 1, "startTime": 1796689170760,
+            "testResults": [
+                {"name": str(tests / "hidden" / "api.test.js"), "status": "failed", "message": "...",
+                 "assertionResults": [
+                     {"fullName": "Kanban API (hidden) ids increase", "title": "ids increase", "status": "passed", "failureMessages": []},
+                     {"fullName": "Kanban API (hidden) rejects a long title", "title": "rejects a long title", "status": "failed",
+                      "failureMessages": ["Error: \x1b[2mexpect(\x1b[22mreceived\x1b[2m).\x1b[22mtoBe(expected)\n\nExpected: 400\nReceived: 201\n    at Object.toBe (api.test.js:20:40)"]},
+                     {"fullName": "Kanban API (hidden) deletes", "title": "deletes", "status": "passed", "failureMessages": []}]},
+                {"name": str(tests / "hidden" / "extra.test.js"), "status": "failed", "assertionResults": [],
+                 "message": "  ● Test suite failed to run\n\n    Cannot find module './not-there' from 'index.js'\n"}]})
+        self.report("pw_report_hidden.json", {
+            "errors": [],
+            "stats": {"startTime": "2026-12-08T00:19:27.383Z", "expected": 1, "unexpected": 1, "flaky": 1, "skipped": 1},
+            "suites": [{"title": "hidden/ui.test.js", "file": "hidden/ui.test.js", "specs": [
+                {"title": "cards load", "ok": True, "file": "hidden/ui.test.js",
+                 "tests": [{"status": "expected", "results": [{"status": "passed"}]}]},
+                {"title": "delete removes the card", "ok": False, "file": "hidden/ui.test.js",
+                 "tests": [{"status": "unexpected", "results": [{"status": "failed", "error": {"message": "Error: strict mode violation"}}]}]}],
+                "suites": [{"title": "nested", "specs": [
+                    {"title": "drag is stable", "ok": True, "file": "hidden/ui.test.js",
+                     "tests": [{"status": "flaky", "results": [{"status": "failed", "error": {"message": "Timeout"}}, {"status": "passed"}]}]},
+                    {"title": "skipped one", "ok": True, "file": "hidden/ui.test.js", "tests": [{"status": "skipped", "results": []}]}]}]}]})
+        self.report("jest_report_visible.json", {"numPassedTests": 5, "numFailedTests": 0, "startTime": 1796689170000, "testResults": []})
+        (tests / "nested").mkdir(parents=True)
+        (tests / "ui.test.js").write_text("")                    # visible UI tests exist, but have no report
+        (tests / "nested" / "more.test.js").write_text("")
+
+        score = read_score(self.run, "runs/kanban__team__r1", hidden)
+        self.assertTrue(score["scored"])
+        self.assertEqual(score["scored_at"], 1796689167383)      # when the first report was started
+        by_set = {s["set"]: s for s in score["sets"]}
+        self.assertEqual([s["set"] for s in score["sets"]], ["hidden", "visible"])
+
+        h = by_set["hidden"]                                     # counts as run_jest / run_playwright report them
+        self.assertEqual((h["passed"], h["failed"], h["total"], h["broken"]), (3, 3, 6, 1))
+        self.assertEqual(h["parts"], [{"kind": "api", "ran": True, "passed": 2, "failed": 1, "broken": 1},
+                                      {"kind": "ui", "ran": True, "passed": 1, "failed": 2, "broken": 0}])
+        self.assertEqual([(f["kind"], f["file"], f["title"]) for f in h["failures"]], [
+            ("api", "hidden/api.test.js", "Kanban API (hidden) rejects a long title"),
+            ("api", "hidden/extra.test.js", "The test file could not run"),
+            ("ui", "hidden/ui.test.js", "delete removes the card"),
+            ("ui", "hidden/ui.test.js", "drag is stable")])
+        self.assertEqual(h["failures"][0]["detail"],             # colour codes stripped, first lines only
+                         "Error: expect(received).toBe(expected) · Expected: 400 · Received: 201 · at Object.toBe (api.test.js:20:40)")
+        self.assertEqual(h["failures"][1]["detail"], "Cannot find module './not-there' from 'index.js'")
+        self.assertTrue(h["failures"][1]["broken"] and h["failures"][3]["flaky"])
+
+        v = by_set["visible"]
+        self.assertEqual((v["passed"], v["failed"], v["total"]), (5, 0, 5))
+        self.assertEqual(v["parts"][1], {"kind": "ui", "ran": False, "passed": 0, "failed": 0, "broken": 0, "note": "did not run"})
+
+        self.report("pw_report_visible.json", "{ not json")      # a report cut short does not break the page
+        v = read_score(self.run, "x", hidden)["sets"][1]
+        self.assertEqual((v["passed"], v["parts"][1]["ran"], v["parts"][1]["note"]), (5, False, "its report could not be read"))
+        self.report("pw_report_visible.json", {"errors": [{"message": "Error: No tests found"}], "stats": {}, "suites": []})
+        v = read_score(self.run, "x", hidden)["sets"][1]         # rewritten report is read again
+        self.assertEqual((v["broken"], v["failures"][0]["title"]), (1, "Playwright could not run the tests"))
+
+        # the command names the task whenever evaluate_dir.py could not guess it from the folder name
+        self.assertEqual([guess_task(n, hidden) for n in ("kanban__team__r1", "kanban-live", "shop_ops_xl-2", "shop_ops-2", "other")],
+                         ["kanban", "kanban", "shop_ops_xl", "shop_ops", None])
+        self.assertEqual(score_command(self.root / "kanban-live", "runs/kanban-live", hidden),
+                         "python experiments/evaluate_dir.py runs/kanban-live kanban")
+        self.assertEqual(score_command(self.root / "my run", "runs/my run", hidden),
+                         "python experiments/evaluate_dir.py 'runs/my run' <task>")
+
+    def test_score_over_http_and_demo_score(self):
+        write_lines(self.path, "A", 1)
+        server = make_server([self.root], port=0)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+
+        def score(source):
+            with urllib.request.urlopen(f"{base}/api/score?source={urllib.parse.quote(source)}") as r:
+                return json.loads(r.read())
+        try:
+            with urllib.request.urlopen(f"{base}/api/sources") as r:
+                source = json.loads(r.read())["sources"][0]["id"]
+            before = score(source)
+            self.assertFalse(before["scored"])
+            self.assertIn("evaluate_dir.py", before["command"])
+            with self.assertRaises(urllib.error.HTTPError) as missing:
+                score("../../etc")
+            self.assertEqual(missing.exception.code, 404)
+
+            play_all(self.run, speed=0)                          # ends by writing the demo's made-up reports
+            after = score(source)
+            self.assertEqual([(s["set"], s["passed"], s["total"]) for s in after["sets"]], [("hidden", 13, 15), ("visible", 8, 8)])
+            self.assertEqual([f["kind"] for f in after["sets"][0]["failures"]], ["api", "ui"])
+            self.assertNotIn("synthetic", after)
+            last = EventLog.read(self.run)[-1]["ts"]             # scored after the run's last event
+            self.assertGreaterEqual(after["scored_at"], datetime.fromisoformat(last).timestamp() * 1000 - 1)
+
+            server.synthetic.add(self.run)                       # what --demo does for its folder
+            marked = score(source)
+            self.assertEqual((marked["synthetic"], marked["command"], marked["scored"]), (True, None, True))
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_page_model(self):
+        """static/model.js turns events into every number the page shows; check it against the demo runs."""
+        if not shutil.which("node"):
+            self.skipTest("node is not installed")
+        play_all(self.run, speed=0)
+        here = Path(__file__).resolve().parent
+        score = self.root / "score.json"                         # what /api/score answers for the demo folder
+        score.write_text(json.dumps(read_score(self.run, "runs/kanban__team__r1")))
+        result = subprocess.run(
+            ["node", str(here / "dashboard_model_check.mjs"),
+             str(here.parent / "waa" / "dashboard" / "static" / "model.js"), str(self.path), str(score)],
+            capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("dashboard model: ok", result.stdout)
 
 
 if __name__ == "__main__":

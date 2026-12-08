@@ -12,6 +12,7 @@
     <h1>Mission control</h1>
     <label>Folder <select id="source"></select></label>
     <label>Run <select id="run"></select></label>
+    <p id="model" class="model" hidden></p>
     <p id="status" class="status" role="status"></p>
   </header>
 
@@ -61,6 +62,14 @@
         <section class="card">
           <header class="card-head"><h2>Tests</h2></header>
           <div id="tests"></div>
+        </section>
+        <section class="card" id="score-card" hidden>
+          <header class="card-head"><h2>Final score <span class="muted">after the run</span></h2></header>
+          <div id="score"></div>
+        </section>
+        <section class="card" id="memory-card" hidden>
+          <header class="card-head"><h2>Memory</h2></header>
+          <div id="memory"></div>
         </section>
         <section class="card">
           <header class="card-head">

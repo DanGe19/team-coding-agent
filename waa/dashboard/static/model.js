@@ -1,7 +1,7 @@
 // Pure functions: events in, view state out. No DOM in this file, so it can be
 // run from Node as well as from the page. Event shapes: docs/EVENTS.md.
 
-export const ROLE_ORDER = ['agent', 'planner', 'coder', 'reviewer'];
+export const ROLE_ORDER = ['agent', 'oneshot', 'planner', 'coder', 'reviewer', 'memory'];
 
 const GROUPS = {
   llm_query: 'llm', llm_response: 'llm',
@@ -12,8 +12,8 @@ const GROUPS = {
   run_start: 'run', run_end: 'run',
 };
 
-/** Timeline filter group of an event type. Types this file has never heard of
- *  (screenshot, memory_*, anything added later) land in "other" and still show. */
+/** Timeline filter group of an event type. Types without a group of their own
+ *  (memory_*, screenshot, anything added later) land in "other" and still show. */
 export function groupOf(type) {
   return GROUPS[type] || 'other';
 }
@@ -24,7 +24,87 @@ export function isProblem(ev) {
   return (ev.type === 'tool_result' && !d.ok)
     || ev.type === 'parse_error'
     || (ev.type === 'test_result' && !d.passed)
-    || (ev.type === 'review_verdict' && d.verdict === 'REJECT');
+    || (ev.type === 'review_verdict' && (d.verdict === 'REJECT' || !!d.malformed));
+}
+
+/** "us.anthropic.claude-haiku-4-5-20251001-v1:0" -> "claude-haiku-4-5" */
+export function shortModel(id) {
+  const name = String(id ?? '').split('.').pop();
+  return name.replace(/-v\d+(:\d+)?$/, '').replace(/-\d{8}$/, '');
+}
+
+/**
+ * The model label for the page header: the one model a run used, or each distinct one
+ * when roles ran on different models. `title` is the full id, per role when they differ.
+ * Null until an event names a model.
+ */
+export function modelLabel(summary) {
+  const { models, roles } = summary;
+  if (!models.length) return null;
+  return {
+    text: [...new Set(models.map(shortModel))].join(' + '),
+    title: models.length === 1
+      ? models[0]
+      : roles.filter((r) => r.model).map((r) => `${r.role}: ${r.model}`).join(', '),
+  };
+}
+
+/**
+ * What the Final score card says. `score` is the server's /api/score answer for the folder
+ * (null while it loads) and `lastEventMs` the time of the folder's newest event. Scoring
+ * happens after a run, so a score older than the newest event describes an earlier state
+ * of the folder: it is still shown, marked `stale`.
+ */
+export function scoreView(score, lastEventMs = null) {
+  if (!score) return { state: 'loading' };
+  if (!score.scored) return { state: 'unscored', command: score.command, synthetic: !!score.synthetic };
+  const sets = score.sets.map((set) => ({
+    set: set.set,
+    label: set.set === 'hidden' ? 'Hidden tests' : 'Visible tests',
+    note: set.set === 'hidden' ? 'never shown to the agent' : 'shipped with the task',
+    passed: set.passed, failed: set.failed, total: set.total, broken: set.broken,
+    clean: set.total > 0 && set.failed === 0 && set.broken === 0 && set.parts.every((p) => p.ran),
+    headline: set.total ? `${set.passed} of ${set.total} passed` : 'No test ran',
+    parts: set.parts.map((p) => {
+      const name = p.kind === 'ui' ? 'UI' : 'API';
+      if (!p.ran) return `${name} ${p.note || 'did not run'}`;
+      const could = p.broken ? `, ${p.broken} test file${p.broken === 1 ? '' : 's'} could not run` : '';
+      return `${name} ${p.passed} of ${p.passed + p.failed}${could}`;
+    }),
+    failures: set.failures.map((f) => ({
+      kind: f.kind === 'ui' ? 'UI' : 'API', title: f.title, detail: f.detail || '', file: f.file || '',
+      flaky: !!f.flaky, broken: !!f.broken,
+    })),
+  }));
+  return {
+    state: 'scored', sets, command: score.command, scoredAt: score.scored_at, synthetic: !!score.synthetic,
+    hasHidden: sets.some((s) => s.set === 'hidden'),
+    stale: lastEventMs != null && score.scored_at != null && lastEventMs > score.scored_at,
+  };
+}
+
+const passed = (check) => String(check?.result ?? '').toLowerCase() === 'pass';
+const failed = (check) => String(check?.result ?? '').toLowerCase() === 'fail';
+
+/** Reviewer v2 checks as the page shows them: result is 'pass', 'fail' or whatever else was sent. */
+function checksOf(data) {
+  return (Array.isArray(data.checks) ? data.checks : [])
+    .filter((c) => c && typeof c === 'object')
+    .map((c) => ({
+      rule: String(c.rule ?? ''), method: String(c.method ?? ''),
+      result: passed(c) ? 'pass' : failed(c) ? 'fail' : String(c.result ?? ''),
+      evidence: String(c.evidence ?? ''),
+    }));
+}
+
+/** A lesson is an object in the memory feature's events; accept a bare string too. */
+function lessonsOf(list) {
+  return (Array.isArray(list) ? list : []).map((l) => (l && typeof l === 'object'
+    ? {
+      text: String(l.text ?? ''), scope: String(l.scope ?? ''), source: String(l.source ?? ''),
+      tags: Array.isArray(l.tags) ? l.tags.map(String) : [], seen: Number(l.seen) || 0,
+    }
+    : { text: String(l ?? ''), scope: '', source: '', tags: [], seen: 0 }));
 }
 
 /** `ts` is local time without a zone; Date.parse reads that form as local time. */
@@ -38,30 +118,51 @@ export function splitRuns(events) {
   const runs = new Map();
   for (const ev of events) {
     const id = ev.run_id || '(no run id)';
-    if (!runs.has(id)) runs.set(id, { id, events: [], team: false });
+    if (!runs.has(id)) runs.set(id, { id, events: [], team: false, oneshot: false });
     const run = runs.get(id);
     run.events.push(ev);
     if (ev.type === 'team_start') run.team = true;
+    if (ev.type === 'run_start' && isOneshot(ev)) run.oneshot = true;
   }
   return [...runs.values()];
 }
 
+const isOneshot = (ev) => ev.role === 'oneshot' || (ev.data || {}).mode === 'oneshot';
+
 /** Everything the page shows, computed from the events up to the replay cursor. */
 export function summarize(events) {
   const s = {
-    count: events.length, team: false, finished: false,
+    count: events.length, team: false, oneshot: false, finished: false,
     startMs: null, endMs: null, elapsedMs: 0,
     cost: 0, inputTokens: 0, outputTokens: 0, llmCalls: 0,
     toolCalls: 0, toolErrors: 0, parseErrors: 0,
     tests: [], testRuns: 0,
     tasks: [], reviews: 0, rejects: 0,
-    roles: [],    // per role: calls, tokens, cost
+    checks: 0, checksFailed: 0, noVerdicts: 0,    // reviewer v2: spec checks, and reviews that returned no verdict
+    reviewerVersion: null,
+    memory: { used: false, retrievals: [], stored: [], storedSeen: false },
+    roles: [],    // per role: calls, tokens, cost, model
+    models: [],   // distinct models the roles ran on
     calls: [],    // one per model call: when, who, cost, running total
     spans: [],    // one per role run (run_start..run_end): who was active when
     last: null,
   };
   const tests = new Map(), tasks = new Map(), roles = new Map();
+  const configured = {};        // role -> model named in the team config
   let open = null, sawTeamEnd = false, sawRunEnd = false;
+  let openCall = null, openMetered = false;     // the open span's last model call; did any call report usage?
+
+  const roleFor = (role) => {
+    if (!roles.has(role)) {
+      roles.set(role, { role, calls: 0, inputTokens: 0, outputTokens: 0, cost: 0, model: configured[role] || '' });
+    }
+    return roles.get(role);
+  };
+  const spend = (role, cost, inTok, outTok) => {
+    s.cost += cost; s.inputTokens += inTok; s.outputTokens += outTok;
+    const r = roleFor(role);
+    r.inputTokens += inTok; r.outputTokens += outTok; r.cost += cost;
+  };
 
   const taskFor = (id) => {
     if (!tasks.has(id)) {
@@ -86,12 +187,16 @@ export function summarize(events) {
       case 'llm_response': {
         const u = d.usage || {};
         const cost = Number(u.cost_usd) || 0, inTok = Number(u.input_tokens) || 0, outTok = Number(u.output_tokens) || 0;
-        s.cost += cost; s.inputTokens += inTok; s.outputTokens += outTok; s.llmCalls += 1;
-        if (!roles.has(ev.role)) roles.set(ev.role, { role: ev.role, calls: 0, inputTokens: 0, outputTokens: 0, cost: 0 });
-        const r = roles.get(ev.role);
-        r.calls += 1; r.inputTokens += inTok; r.outputTokens += outTok; r.cost += cost;
-        if (open) { open.calls += 1; open.cost += cost; }
-        s.calls.push({ t, role: ev.role, taskId: ev.task_id, round: ev.round, cost, total: s.cost, inTok, outTok });
+        spend(ev.role, cost, inTok, outTok);
+        s.llmCalls += 1;
+        roleFor(ev.role).calls += 1;
+        const call = { t, role: ev.role, taskId: ev.task_id, round: ev.round, cost, total: s.cost, inTok, outTok };
+        s.calls.push(call);
+        if (open && open.role === ev.role) {    // not another role's call made while this run is open (memory)
+          open.calls += 1; open.cost += cost;
+          openCall = call;
+          if (cost || inTok || outTok) openMetered = true;
+        }
         break;
       }
       case 'tool_call': s.toolCalls += 1; break;
@@ -107,13 +212,55 @@ export function summarize(events) {
       case 'run_start':
         if (open) open.t1 = t;                      // previous run never reported its end
         open = { role: ev.role, taskId: ev.task_id, round: ev.round, t0: t, t1: null, calls: 0, cost: 0 };
+        openCall = null; openMetered = false;
         s.spans.push(open);
+        if (isOneshot(ev)) s.oneshot = true;
         break;
-      case 'run_end':
+      case 'run_end': {
+        const u = d.usage || {};
+        if (u.model) roleFor(ev.role).model = String(u.model);
+        // One-shot mode reports usage only here, not on its llm_response. Without
+        // this the run would show $0: put the run's usage on its last model call.
+        if (open && open.role === ev.role && !openMetered) {
+          const cost = Number(u.cost_usd) || 0, inTok = Number(u.input_tokens) || 0, outTok = Number(u.output_tokens) || 0;
+          if (cost || inTok || outTok) {
+            if (!openCall) {                        // usage, but no llm_response at all
+              const n = Number(u.calls) || 1;
+              openCall = { t, role: ev.role, taskId: ev.task_id, round: ev.round, cost: 0, total: 0, inTok: 0, outTok: 0 };
+              s.calls.push(openCall);
+              s.llmCalls += n; roleFor(ev.role).calls += n; open.calls += n;
+            }
+            openCall.cost += cost; openCall.inTok += inTok; openCall.outTok += outTok;
+            open.cost += cost;
+            spend(ev.role, cost, inTok, outTok);
+            let total = 0;                          // the call sits earlier in the list: redo the running total
+            for (const c of s.calls) { total += c.cost; c.total = total; }
+            s.cost = total;
+          }
+        }
         if (open) { open.t1 = t; open = null; }
         sawRunEnd = true;
         break;
-      case 'team_start': s.team = true; break;
+      }
+      case 'team_start': {
+        s.team = true;
+        const config = d.config && typeof d.config === 'object' ? d.config : {};
+        if (config.reviewer_version != null) s.reviewerVersion = Number(config.reviewer_version) || null;
+        for (const role of ['planner', 'coder', 'reviewer']) {
+          const model = config[`${role}_model`];
+          if (model) { configured[role] = String(model); if (roles.has(role) && !roles.get(role).model) roles.get(role).model = String(model); }
+        }
+        break;
+      }
+      case 'memory_retrieved':
+        s.memory.used = true;
+        s.memory.retrievals.push({ query: String(d.query ?? ''), lessons: lessonsOf(d.lessons) });
+        break;
+      case 'memory_stored':
+        s.memory.used = true;
+        s.memory.storedSeen = true;
+        s.memory.stored.push(...lessonsOf(d.lessons));
+        break;
       case 'team_end': sawTeamEnd = true; break;
       case 'plan_created':
         for (const p of d.tasks || []) {
@@ -129,10 +276,17 @@ export function summarize(events) {
       }
       case 'review_verdict': {
         const task = taskFor(ev.task_id);
-        task.verdicts.push({ round: ev.round, verdict: d.verdict, summary: d.summary || '', issues: d.issues || [] });
+        const checks = checksOf(d);
+        task.verdicts.push({
+          round: ev.round, verdict: d.verdict, summary: d.summary || '', issues: d.issues || [],
+          checks, malformed: !!d.malformed,
+        });
         task.rounds = Math.max(task.rounds, ev.round || 0);
         s.reviews += 1;
         if (d.verdict === 'REJECT') s.rejects += 1;
+        s.checks += checks.length;
+        s.checksFailed += checks.filter((c) => c.result === 'fail').length;
+        if (d.malformed) s.noVerdicts += 1;
         break;
       }
       case 'task_end': {
@@ -152,6 +306,7 @@ export function summarize(events) {
   s.tests = [...tests.values()];
   const rank = (role) => { const i = ROLE_ORDER.indexOf(role); return i < 0 ? ROLE_ORDER.length : i; };
   s.roles = [...roles.values()].sort((a, b) => rank(a.role) - rank(b.role));
+  s.models = [...new Set(s.roles.map((r) => r.model).filter(Boolean))];
   s.last = events.length ? events[events.length - 1] : null;
   return s;
 }
@@ -172,7 +327,7 @@ export function describe(ev) {
   const d = ev.data || {};
   switch (ev.type) {
     case 'llm_query':
-      return `Asking the model (turn ${d.turn ?? '?'}, ${d.message_count ?? '?'} messages)`;
+      return `Asking the model (turn ${d.turn ?? '?'}` + (d.message_count != null ? `, ${d.message_count} messages)` : ')');
     case 'llm_response': {
       const u = d.usage || {};
       const kind = d.is_tool_call ? 'a tool call' : d.is_termination ? 'done' : 'a message';
@@ -180,10 +335,11 @@ export function describe(ev) {
       if (u.output_tokens != null) bits.push(`${fmtCount(u.output_tokens)} tokens out`);
       if (u.latency_ms) bits.push(`${(u.latency_ms / 1000).toFixed(1)}s`);
       if (u.cost_usd) bits.push(fmtCost(u.cost_usd));
+      if (!bits.length && d.chars != null) bits.push(`${fmtCount(d.chars)} characters`);    // one-shot mode
       return `Model replied with ${kind}` + (bits.length ? ` (${bits.join(', ')})` : '');
     }
     case 'tool_call': return `${d.tool} ${clip(JSON.stringify(d.arguments ?? {}), 110)}`;
-    case 'tool_result': return d.ok ? `${d.tool} ok` : `${d.tool} failed: ${clip(d.error)}`;
+    case 'tool_result': return d.ok ? `${d.tool} ok` + (d.path ? `: ${clip(d.path)}` : '') : `${d.tool} failed: ${clip(d.error)}`;
     case 'test_result': {
       const sum = d.summary || {};
       return `${d.test_file || d.tool}: ${d.passed ? 'passed' : 'failed'} (${sum.passed ?? 0} passed, ${sum.failed ?? 0} failed)`;
@@ -191,7 +347,15 @@ export function describe(ev) {
     case 'parse_error': return `Malformed tool call: ${clip(d.error)}`;
     case 'review_verdict': {
       const n = (d.issues || []).length;
-      return `${d.verdict === 'REJECT' ? 'Rejected' : 'Approved'}: ${clip(d.summary)}` + (n ? ` (${n} issue${n === 1 ? '' : 's'})` : '');
+      const checks = checksOf(d);
+      const bits = [];
+      if (n) bits.push(`${n} issue${n === 1 ? '' : 's'}`);
+      if (checks.length) bits.push(`${checks.filter((c) => c.result === 'pass').length} of ${checks.length} checks passed`);
+      const rejected = d.verdict === 'REJECT';
+      const head = d.malformed
+        ? (rejected ? 'Rejected, no verdict returned' : 'Approved by default, no verdict returned')
+        : (rejected ? 'Rejected' : 'Approved');
+      return `${head}: ${clip(d.summary)}` + (bits.length ? ` (${bits.join(', ')})` : '');
     }
     case 'plan_created': {
       const list = d.tasks || [];
@@ -201,16 +365,36 @@ export function describe(ev) {
     case 'task_end':
       return (d.final === 'approved' ? 'Task approved' : 'Task still rejected, moving on')
         + ` after ${d.rounds ?? '?'} round${d.rounds === 1 ? '' : 's'}`;
-    case 'run_start': return `Started (up to ${d.max_turns ?? '?'} turns, ${(d.tools || []).length} tools)`;
+    case 'run_start':
+      return isOneshot(ev)
+        ? 'Started a one-shot run (one model call, no tools)'
+        : `Started (up to ${d.max_turns ?? '?'} turns, ${(d.tools || []).length} tools)`;
     case 'run_end': {
       const u = d.usage || {};
       return `Ended after ${d.turns ?? '?'} turn${d.turns === 1 ? '' : 's'}` + (u.total_tokens != null ? `, ${fmtCount(u.total_tokens)} tokens, ${fmtCost(u.cost_usd)}` : '');
     }
-    case 'team_start': return 'Team run started';
+    case 'team_start': {
+      const config = d.config && typeof d.config === 'object' ? d.config : {};
+      const bits = [];
+      if (config.reviewer_version != null) bits.push(`reviewer v${config.reviewer_version}`);
+      for (const role of ['planner', 'coder', 'reviewer']) {
+        if (config[`${role}_model`]) bits.push(`${role} on ${shortModel(config[`${role}_model`])}`);
+      }
+      return 'Team run started' + (bits.length ? ` (${bits.join(', ')})` : '');
+    }
+    case 'memory_retrieved': {
+      const n = (d.lessons || []).length;
+      return n ? `Retrieved ${n} lesson${n === 1 ? '' : 's'} from earlier runs` : 'No lessons from earlier runs matched this task';
+    }
+    case 'memory_stored': {
+      const n = (d.lessons || []).length;
+      return n ? `Stored ${n} new lesson${n === 1 ? '' : 's'}` : 'No new lessons stored';
+    }
     case 'team_end': {
       const u = d.usage_total || {};
       return `Team run finished in ${fmtDuration((d.elapsed_sec || 0) * 1000)}` + (u.cost_usd != null ? `, ${fmtCost(u.cost_usd)}` : '');
     }
+    case 'note': return typeof d.text === 'string' && d.text ? clip(d.text, 160) : clip(JSON.stringify(d), 160);
     default: return clip(JSON.stringify(d), 160);
   }
 }

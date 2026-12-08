@@ -5,7 +5,8 @@ Mission control: a local web dashboard for WAA runs.
     python -m waa.dashboard targets/kanban    # one folder (can be started before the run)
     python -m waa.dashboard --demo            # synthetic run, to see live mode without an API key
 
-The page reads `.waa/events.jsonl` (docs/EVENTS.md) and nothing else.
+The page reads `.waa/events.jsonl` (docs/EVENTS.md). The one other thing it reads is the
+test reports that scoring leaves in the same folder, for the Final score card (score.py).
 
 Live view works by tailing that file by byte offset, not by EventLog.subscribe():
 subscribers only fire inside the process that emits, and the dashboard runs in a
@@ -14,6 +15,7 @@ separate process from `waa`. Replay is the same data read from offset 0.
 HTTP API (all GET, JSON):
     /api/sources                          folders that can be watched
     /api/events?source=ID&offset=N&fid=F  events appended after byte N of that folder's file
+    /api/score?source=ID                  visible and hidden test results, once the folder has been scored
 """
 import hashlib
 import json
@@ -22,6 +24,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 from urllib.parse import parse_qs, urlsplit
+
+from .score import read_score
 
 STATIC_DIR = Path(__file__).parent / "static"
 STATIC_FILES = {
@@ -147,6 +151,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._sources()
             elif url.path == "/api/events":
                 self._events(query)
+            elif url.path == "/api/score":
+                self._score(query)
             else:
                 self._json({"error": "not found"}, 404)
         except (BrokenPipeError, ConnectionResetError):
@@ -168,6 +174,15 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             return self._json({"error": "offset must be an integer"}, 400)
         self._json(read_events(events_path(source["path"]), offset, query.get("fid", [""])[0]))
+
+    def _score(self, query: Dict[str, List[str]]):
+        source = self.server.lookup(query.get("source", [""])[0])
+        if source is None:
+            return self._json({"error": "unknown source"}, 404)
+        score = read_score(source["path"], source["id"])
+        if Path(source["path"]) in self.server.synthetic:      # the demo folder: nothing there can be scored
+            score.update(synthetic=True, command=None)
+        self._json(score)
 
     def _static(self, name: str):
         ctype = STATIC_FILES.get(name)       # whitelist: nothing else on disk is reachable
@@ -195,6 +210,7 @@ class DashboardServer(ThreadingHTTPServer):
         super().__init__(address, Handler)
         self.roots = [Path(r) for r in roots]
         self._sources: Dict[str, Dict[str, Any]] = {}
+        self.synthetic: set = set()          # resolved folders that hold a demo, not a real run
 
     def refresh(self) -> List[Dict[str, Any]]:
         sources = discover(self.roots)
