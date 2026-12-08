@@ -1,0 +1,182 @@
+[
+ {
+  "id": "BOS",
+  "name": "Boston Celtics",
+  "conference": "East",
+  "division": "Atlantic"
+ },
+ {
+  "id": "BKN",
+  "name": "Brooklyn Nets",
+  "conference": "East",
+  "division": "Atlantic"
+ },
+ {
+  "id": "NYK",
+  "name": "New York Knicks",
+  "conference": "East",
+  "division": "Atlantic"
+ },
+ {
+  "id": "PHI",
+  "name": "Philadelphia 76ers",
+  "conference": "East",
+  "division": "Atlantic"
+ },
+ {
+  "id": "TOR",
+  "name": "Toronto Raptors",
+  "conference": "East",
+  "division": "Atlantic"
+ },
+ {
+  "id": "CHI",
+  "name": "Chicago Bulls",
+  "conference": "East",
+  "division": "Central"
+ },
+ {
+  "id": "CLE",
+  "name": "Cleveland Cavaliers",
+  "conference": "East",
+  "division": "Central"
+ },
+ {
+  "id": "DET",
+  "name": "Detroit Pistons",
+  "conference": "East",
+  "division": "Central"
+ },
+ {
+  "id": "IND",
+  "name": "Indiana Pacers",
+  "conference": "East",
+  "division": "Central"
+ },
+ {
+  "id": "MIL",
+  "name": "Milwaukee Bucks",
+  "conference": "East",
+  "division": "Central"
+ },
+ {
+  "id": "ATL",
+  "name": "Atlanta Hawks",
+  "conference": "East",
+  "division": "Southeast"
+ },
+ {
+  "id": "CHA",
+  "name": "Charlotte Hornets",
+  "conference": "East",
+  "division": "Southeast"
+ },
+ {
+  "id": "MIA",
+  "name": "Miami Heat",
+  "conference": "East",
+  "division": "Southeast"
+ },
+ {
+  "id": "ORL",
+  "name": "Orlando Magic",
+  "conference": "East",
+  "division": "Southeast"
+ },
+ {
+  "id": "WAS",
+  "name": "Washington Wizards",
+  "conference": "East",
+  "division": "Southeast"
+ },
+ {
+  "id": "DEN",
+  "name": "Denver Nuggets",
+  "conference": "West",
+  "division": "Northwest"
+ },
+ {
+  "id": "MIN",
+  "name": "Minnesota Timberwolves",
+  "conference": "West",
+  "division": "Northwest"
+ },
+ {
+  "id": "OKC",
+  "name": "Oklahoma City Thunder",
+  "conference": "West",
+  "division": "Northwest"
+ },
+ {
+  "id": "POR",
+  "name": "Portland Trail Blazers",
+  "conference": "West",
+  "division": "Northwest"
+ },
+ {
+  "id": "UTA",
+  "name": "Utah Jazz",
+  "conference": "West",
+  "division": "Northwest"
+ },
+ {
+  "id": "GSW",
+  "name": "Golden State Warriors",
+  "conference": "West",
+  "division": "Pacific"
+ },
+ {
+  "id": "LAC",
+  "name": "LA Clippers",
+  "conference": "West",
+  "division": "Pacific"
+ },
+ {
+  "id": "LAL",
+  "name": "Los Angeles Lakers",
+  "conference": "West",
+  "division": "Pacific"
+ },
+ {
+  "id": "PHX",
+  "name": "Phoenix Suns",
+  "conference": "West",
+  "division": "Pacific"
+ },
+ {
+  "id": "SAC",
+  "name": "Sacramento Kings",
+  "conference": "West",
+  "division": "Pacific"
+ },
+ {
+  "id": "DAL",
+  "name": "Dallas Mavericks",
+  "conference": "West",
+  "division": "Southwest"
+ },
+ {
+  "id": "HOU",
+  "name": "Houston Rockets",
+  "conference": "West",
+  "division": "Southwest"
+ },
+ {
+  "id": "MEM",
+  "name": "Memphis Grizzlies",
+  "conference": "West",
+  "division": "Southwest"
+ },
+ {
+  "id": "NOP",
+  "name": "New Orleans Pelicans",
+  "conference": "West",
+  "division": "Southwest"
+ },
+ {
+  "id": "SAS",
+  "name": "San Antonio Spurs",
+  "conference": "West",
+  "division": "Southwest"
+ }
+]

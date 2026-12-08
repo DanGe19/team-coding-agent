@@ -85,8 +85,62 @@ tests (one of which exposes the bug; the rest catch regressions). `--check` veri
 | bugfix_park_closed_queue | park_waits | closing a ride drops its queued guests instead of releasing them |
 | bugfix_pixel_redo_stale | pixel_board | redo stack not cleared by a new operation |
 
-These are the functional half of the proposal's planted-bug benchmark; the visual half (vision
-feature) follows the same layout.
+These are the functional half of the proposal's planted-bug benchmark; the visual half is below.
+
+## Visual-bug tasks (`targets/vbug_*`)
+
+Built by the same generator (`--kind visual`) for the vision feature. Each is a full working app
+with **one defect that only shows on the rendered page**: every visible test passes, so tests
+alone do not find it. The differences from the `bugfix_*` tasks:
+
+- **The instruction is blind.** Every task says only "Review this app against its specification,
+  including how it looks, and fix anything wrong." There is no symptom to start from.
+- **The folder name is neutral** (number + app). The agent sees its working-directory path in tool
+  output, so a name that described the defect would give it away. The descriptive name is in the
+  table below and in `visual/bug.json`.
+- **Hidden tests = the app's hidden suite + an oracle.** The oracle is
+  `experiments/hidden_tests/<target>/visual/ui.test.js`. It measures what is on screen (computed
+  colours, element geometry, canvas pixels), never the text of the CSS, so any repair that makes
+  the page right passes. A task is solved when no hidden test fails.
+
+| target | app | what a person sees | group |
+|---|---|---|---|
+| vbug_01_park_waits | park_waits | all eleven map markers are piled up in the top-left corner of the map | anticipated |
+| vbug_02_kanban | kanban | the card buttons are drawn on top of the card titles | anticipated |
+| vbug_03_kanban | kanban | at 800 px the third column runs off the right edge (fine at 1280 px) | anticipated |
+| vbug_04_nba_standings | nba_standings | at 800 px the West table runs off the right edge (fine at 1280 px) | anticipated |
+| vbug_05_chat_room | chat_room (HW3 build) | message text is the same colour as the card, so no message can be read | anticipated |
+| vbug_06_snake | snake (HW3 build) | the square board is drawn 480 x 360, so cells are flat and the apple is an oval | not anticipated |
+| vbug_07_pixel_board | pixel_board | nothing shows which tool and which colour are selected | not anticipated |
+| vbug_08_park_waits | park_waits | map markers: long waits are green and short waits are red, against the legend | not anticipated |
+| vbug_09_room_booking | room_booking | booking blocks drift above their time rows, more so later in the day | not anticipated |
+| vbug_10_tetris | tetris (HW3 build) | with `?test=1` the board stays blank after Start. **Not planted**: the HW3 agent built it this way | not anticipated |
+
+"Not anticipated" means the defect was chosen by looking at the rendered page, without reading
+the layout probe (`waa/vision_probe.py`), so these five test whether the vision loop finds things
+nobody wrote a measurement for. `vbug_01` to `vbug_05` are the "anticipated" group: overlap,
+sideways overflow at a narrow width and unreadable text, which the probe measures. For
+`vbug_01` one test of park_waits' own hidden suite also fails before the fix (it is listed in
+`visual/bug.json`). The three HW3 builds have no app hidden suite, so their only hidden tests
+are the oracle. Which screen shows each defect is the `view` field of
+`visual/bug.json`, a key of `experiments/vision_views.json`; each target's `.waa/config.json`
+names its app under `vision.app`.
+
+```bash
+python experiments/tools/make_bugfix_targets.py --kind visual            # rebuild the targets
+python experiments/tools/make_bugfix_targets.py --kind visual --check    # prove every oracle
+```
+
+`--check` runs each task in a browser and proves four things: on the task as shipped the visible
+tests pass and the oracle fails; with the defect removed everything passes; with each *other*
+reasonable repair listed under `accept` the oracle also passes; and with each non-fix under
+`reject` (for example, recolouring the legend to match the wrong markers) it still fails. The
+first run installs the test dependencies and Playwright's Chromium into
+`experiments/runs/_check_deps`; set `VBUG_NODE_MODULES` to reuse an existing `node_modules`.
+
+To add one: write the oracle first at `experiments/hidden_tests/<id>/visual/ui.test.js` (read the
+base URL from `process.env.VBUG_BASE_URL || 'http://localhost:3000'`), add an entry to
+`VISUAL_BUGS` in the generator, then run `--only <id> --check`.
 
 ## Writing a new task
 

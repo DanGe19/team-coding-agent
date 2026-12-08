@@ -85,7 +85,7 @@ class TeamOrchestrator:
         default_model = self.config.get("model", "us.anthropic.claude-sonnet-4-6")
         for role in ("planner", "coder", "reviewer"):
             name = self.team_cfg.get(f"{role}_model") or default_model
-            if name == default_model or self.config.get("llm_type", "mock") != "bedrock":
+            if name == default_model or self.config.get("llm_type", "mock") not in ("bedrock", "anthropic"):
                 self._role_llm[role] = self.llm
                 continue
             if name not in self._llms:

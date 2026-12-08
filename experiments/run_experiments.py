@@ -58,25 +58,54 @@ SETTINGS: Dict[str, Dict[str, Any]] = {
                        "team.coder_model": HAIKU, "team.planner_model": SONNET, "team.reviewer_model": SONNET},
     "team":     {"team.enabled": True,  "vision.enabled": False, "memory.enabled": False},
     "vision":   {"team.enabled": False, "vision.enabled": True,  "memory.enabled": False},
+    # vision gate on the weaker model: compare with baseline_haiku
+    "vision_haiku": {"team.enabled": False, "vision.enabled": True, "memory.enabled": False, "model": HAIKU},
     "memory":   {"team.enabled": False, "vision.enabled": False, "memory.enabled": True},
     "all":      {"team.enabled": True,  "vision.enabled": True,  "memory.enabled": True},
 }
 
 # Files/dirs never copied from a target (outputs of previous runs, deps).
 EXCLUDE = {"node_modules", "agent.log", "server.log", "todo.json", "usage.json",
-           "events.jsonl", "team_summary.json", "logs", "test-results", "playwright-report"}
+           "events.jsonl", "team_summary.json", "logs", "test-results", "playwright-report",
+           "vision.json", "shots"}
 
 CSV_FIELDS = [
     "run_name", "target", "setting", "repeat", "started", "status",
     "wall_sec", "agent_exit_code",
     "visible_passed", "visible_failed", "hidden_passed", "hidden_failed",
+    "visual_passed", "visual_failed",          # hidden visual oracles (tests/hidden/visual/), counted apart
+    # cost_usd is the list price of the tokens without prompt caching, so runs made with and without the
+    # cache compare; billed_cost_usd is what the run cost with the cache discount (the same when no cache
+    # was used); cache_read_tokens is the part of input_tokens that came from the cache
     "models", "llm_calls", "input_tokens", "output_tokens", "total_tokens", "cost_usd",
+    "cache_read_tokens", "billed_cost_usd",
     "tool_calls", "tool_errors", "plan_tasks", "review_rejects", "review_rounds",
+    "turns", "hit_turn_limit",
+    # vision gate (blank when vision is off): did it run, how often it sent the agent back, high issues
+    # in its first review, its last verdict, and the critic's share of cost_usd
+    "gate_fired", "vision_rounds", "vision_issues", "vision_verdict", "vision_cost_usd",
     "notes",
 ]
 
 
 # ------------------------------------------------------------------ utilities
+
+# Where model calls go, and the environment variable that holds that service's key.
+BACKEND_KEYS = {"bedrock": "AWS_BEARER_TOKEN_BEDROCK", "anthropic": "WAA_ANTHROPIC_API_KEY"}
+
+
+def set_backend(cfg: Dict[str, Any], backend: str, dry_run: bool = False):
+    """Send a run's model calls (agent, team roles and the vision critic) to the chosen service.
+
+    Task configs say "bedrock"; "anthropic" switches the run to the Claude API with the same model.
+    A dry run keeps its scripted mock model.
+    """
+    if dry_run or backend == "bedrock":
+        return
+    if backend not in BACKEND_KEYS:
+        raise ValueError(f"unknown backend {backend!r}")
+    cfg["llm_type"] = backend
+
 
 def set_nested(cfg: Dict[str, Any], dotted: str, value: Any):
     parts = dotted.split(".")
@@ -202,9 +231,17 @@ def stop_server(proc: Optional[subprocess.Popen]):
     kill_servers()
 
 
+def is_visual_oracle(rel: Path) -> bool:
+    """tests/hidden/visual/ui.test.js: the oracle of a visual-bug task."""
+    parts = Path(rel).parts
+    return "hidden" in parts and "visual" in parts
+
+
 def evaluate(run_dir: Path, hidden_src: Optional[Path], timeout: int, log) -> Dict[str, int]:
-    """Run visible tests (under tests/) and hidden tests (copied to tests/hidden/)."""
-    res = {"visible_passed": 0, "visible_failed": 0, "hidden_passed": 0, "hidden_failed": 0}
+    """Run visible tests (under tests/) and hidden tests (copied to tests/hidden/).
+    Hidden tests under tests/hidden/visual/ are the visual oracles; they are counted on their own."""
+    res = {"visible_passed": 0, "visible_failed": 0, "hidden_passed": 0, "hidden_failed": 0,
+           "visual_passed": 0, "visual_failed": 0}
     tests_dir = run_dir / "tests"
     if hidden_src and hidden_src.exists():
         dst = tests_dir / "hidden"
@@ -225,8 +262,10 @@ def evaluate(run_dir: Path, hidden_src: Optional[Path], timeout: int, log) -> Di
 
     vis_ui, vis_api = collect(tests_dir, exclude_hidden=True)
     hid_ui, hid_api = collect(tests_dir / "hidden", exclude_hidden=False) if hidden_src else ([], [])
+    oracle_ui = [f for f in hid_ui if is_visual_oracle(Path(f))]
+    hid_ui = [f for f in hid_ui if f not in oracle_ui]
 
-    ensure_test_deps(run_dir, bool(vis_ui or hid_ui), bool(vis_api or hid_api), log)
+    ensure_test_deps(run_dir, bool(vis_ui or hid_ui or oracle_ui), bool(vis_api or hid_api), log)
 
     server = start_server(run_dir, log) if (vis_ui or hid_ui) else None
     try:
@@ -234,6 +273,13 @@ def evaluate(run_dir: Path, hidden_src: Optional[Path], timeout: int, log) -> Di
         h_ui = run_playwright(run_dir, hid_ui, timeout, log, "_hidden")
     finally:
         stop_server(server)
+    if oracle_ui:
+        server = start_server(run_dir, log)      # fresh app state for the oracle
+        try:
+            o_ui = run_playwright(run_dir, oracle_ui, timeout, log, "_visual")
+        finally:
+            stop_server(server)
+        res["visual_passed"], res["visual_failed"] = o_ui["passed"], o_ui["failed"]
     v_api = run_jest(run_dir, vis_api, timeout, log, "_visible")
     h_api = run_jest(run_dir, hid_api, timeout, log, "_hidden")
 
@@ -246,22 +292,37 @@ def evaluate(run_dir: Path, hidden_src: Optional[Path], timeout: int, log) -> Di
 
 # ------------------------------------------------------------- metrics reading
 
+def list_price(usage: Dict[str, Any]) -> float:
+    """Cost of a usage record without the prompt-cache discount (equal to cost_usd when no cache was used)."""
+    return usage.get("uncached_cost_usd", usage.get("cost_usd", 0.0)) or 0.0
+
+
 def collect_metrics(run_dir: Path) -> Dict[str, Any]:
     m: Dict[str, Any] = {"models": "", "llm_calls": 0, "input_tokens": 0, "output_tokens": 0, "total_tokens": 0,
-                         "cost_usd": 0.0, "tool_calls": 0, "tool_errors": 0, "plan_tasks": 0,
-                         "review_rejects": 0, "review_rounds": 0}
+                         "cost_usd": 0.0, "cache_read_tokens": 0, "billed_cost_usd": 0.0,
+                         "tool_calls": 0, "tool_errors": 0, "plan_tasks": 0,
+                         "review_rejects": 0, "review_rounds": 0, "turns": 0, "hit_turn_limit": "",
+                         "gate_fired": "", "vision_rounds": "", "vision_issues": "", "vision_verdict": "",
+                         "vision_cost_usd": ""}
     usage_path = run_dir / ".waa" / "usage.json"
     if usage_path.exists():
         try:
             entries = json.loads(usage_path.read_text())
             m["models"] = "+".join(sorted({str(u.get("model", "")).replace("us.anthropic.claude-", "") for u in entries if u.get("model")}))
             for u in entries:
-                for k in ("input_tokens", "output_tokens", "total_tokens", "cost_usd"):
+                for k in ("input_tokens", "output_tokens", "total_tokens", "cache_read_tokens"):
                     m[k] += u.get(k, 0)
+                m["cost_usd"] += list_price(u)
+                m["billed_cost_usd"] += u.get("cost_usd", 0)
                 m["llm_calls"] += u.get("calls", 0)
+                m["turns"] += u.get("turns", 0)
+                if u.get("role") == "agent":         # the plain single agent; a team has no single limit
+                    m["hit_turn_limit"] = int(not u.get("terminated"))
         except Exception:
             pass
     m["cost_usd"] = round(m["cost_usd"], 6)
+    m["billed_cost_usd"] = round(m["billed_cost_usd"], 6)
+    m.update(vision_metrics(run_dir))
 
     for ev in EventLog.read(run_dir):
         t = ev["type"]
@@ -276,6 +337,57 @@ def collect_metrics(run_dir: Path) -> Dict[str, Any]:
             if ev["data"].get("verdict") == "REJECT":
                 m["review_rejects"] += 1
     return m
+
+
+def bug_task_app(target: str) -> Optional[str]:
+    """The app a functional planted-bug task (targets/bugfix_<id>) was made from, from the generator's list."""
+    if not target.startswith("bugfix_"):
+        return None
+    try:
+        sys.path.insert(0, str(ROOT / "experiments" / "tools"))
+        from make_bugfix_targets import BUGS
+    except Exception:
+        return None
+    return next((b["app"] for b in BUGS if f"bugfix_{b['id']}" == target), None)
+
+
+def set_vision_app(cfg: Dict[str, Any], target: str):
+    """With the vision gate on, a build task is reviewed on its own views (experiments/vision_views.json
+    has an entry named like the target) and a functional planted-bug task on the views of the app it
+    was made from. Tasks that already name their app or list views keep them."""
+    vision = cfg.get("vision") or {}
+    if not vision.get("enabled") or vision.get("app") or vision.get("views"):
+        return
+    try:
+        known = json.loads((ROOT / "experiments" / "vision_views.json").read_text())
+    except Exception:
+        return
+    app = target if target in known else bug_task_app(target)
+    if app in known:
+        vision["app"] = app
+
+
+def vision_metrics(run_dir: Path) -> Dict[str, Any]:
+    """Columns of the vision gate, from .waa/vision.json. Empty when vision is off for this run;
+    gate_fired 0 when it was on but the agent never said <terminate> (the turn limit ended the run)."""
+    try:
+        cfg = json.loads((run_dir / ".waa" / "config.json").read_text())
+    except Exception:
+        return {}
+    if not (cfg.get("vision") or {}).get("enabled") or (cfg.get("team") or {}).get("enabled"):
+        return {}
+    out = {"gate_fired": 0, "vision_rounds": 0, "vision_issues": 0, "vision_verdict": "", "vision_cost_usd": 0.0}
+    path = run_dir / ".waa" / "vision.json"
+    if path.exists():
+        try:
+            v = json.loads(path.read_text())
+            out.update(gate_fired=int(bool(v.get("gate_fired"))), vision_rounds=v.get("rounds", 0),
+                       vision_issues=v.get("issues_first", 0),
+                       vision_verdict=v.get("final_verdict") or ("error" if v.get("errors") else ""),
+                       vision_cost_usd=round(list_price(v.get("usage") or {}), 6))
+        except Exception:
+            pass
+    return out
 
 
 # ------------------------------------------------------------------- one run
@@ -303,6 +415,8 @@ def run_one(target: str, setting: str, repeat: int, args, log) -> Dict[str, Any]
         cfg.setdefault("team", {}).update({"coder_max_turns": 3, "reviewer_max_turns": 3})
     if args.model:
         cfg["model"] = args.model
+    set_backend(cfg, args.backend, args.dry_run)
+    set_vision_app(cfg, target)
     cfg_path.write_text(json.dumps(cfg, indent=2))
 
     kill_servers()
@@ -338,12 +452,25 @@ def run_one(target: str, setting: str, repeat: int, args, log) -> Dict[str, Any]
         except Exception as e:
             row["notes"] += f"eval error: {e}; "
     row["status"] = "done"
+    if row["gate_fired"] != "" or row["visual_passed"] or row["visual_failed"]:
+        log(f"  -> vision: gate_fired={row['gate_fired']} rounds={row['vision_rounds']} issues={row['vision_issues']} "
+            f"verdict={row['vision_verdict'] or '-'} cost~${row['vision_cost_usd'] or 0} "
+            f"visual oracle {row['visual_passed']}/{row['visual_failed']}")
     log(f"  -> visible {row['visible_passed']}/{row['visible_failed']} hidden {row['hidden_passed']}/{row['hidden_failed']} "
         f"tokens={row['total_tokens']} cost~${row['cost_usd']} rejects={row['review_rejects']} {row['wall_sec']}s")
     return row
 
 
 # ---------------------------------------------------------------------- main
+
+def hit_daily_quota(run_dir: Path) -> bool:
+    """True when the agent of a failed run stopped on Bedrock's daily token limit."""
+    log_path = run_dir / ".waa" / "runner_stdout.log"
+    try:
+        return "tokens per day" in log_path.read_text(errors="replace")
+    except OSError:
+        return False
+
 
 def existing_runs(csv_path: Path) -> set:
     if not csv_path.exists():
@@ -390,6 +517,12 @@ def main(argv=None):
     ap.add_argument("--agent-timeout", type=int, default=3600, help="seconds per agent run")
     ap.add_argument("--test-timeout", type=int, default=300)
     ap.add_argument("--model", default=None, help="override model id")
+    ap.add_argument("--backend", default="bedrock", choices=list(BACKEND_KEYS),
+                    help="where the model calls go: bedrock (AWS_BEARER_TOKEN_BEDROCK) or the Claude API "
+                         "(WAA_ANTHROPIC_API_KEY); the model is the same, so runs on either can be compared")
+    ap.add_argument("--prompt-cache", action="store_true",
+                    help="Bedrock prompt caching for every model call of the runs: same prompts and answers, "
+                         "but cache reads are not counted against the daily token limit and cost a tenth")
     ap.add_argument("--dry-run", action="store_true", help="mock LLM, no tests; checks the pipeline")
     ap.add_argument("--no-tests", action="store_true", help="skip test evaluation")
     ap.add_argument("--force", action="store_true", help="redo runs already in results.csv")
@@ -406,8 +539,11 @@ def main(argv=None):
         with open(log_path, "a") as f:
             f.write(line + "\n")
 
-    if not args.dry_run and not os.getenv("AWS_BEARER_TOKEN_BEDROCK"):
-        print("ERROR: AWS_BEARER_TOKEN_BEDROCK is not set. Run:  export AWS_BEARER_TOKEN_BEDROCK=...  (or use --dry-run)")
+    if args.prompt_cache:
+        os.environ["WAA_BEDROCK_CACHE"] = "1"      # read by BedrockLanguageModel in the agent processes
+    key_env = BACKEND_KEYS[args.backend]
+    if not args.dry_run and not os.getenv(key_env):
+        print(f"ERROR: {key_env} is not set. Run:  export {key_env}=...  (or use --dry-run)")
         sys.exit(2)
 
     plan = [(t, s, r) for t in args.targets for s in args.settings for r in range(1, args.repeats + 1)]
@@ -421,6 +557,10 @@ def main(argv=None):
             continue
         row = run_one(target, setting, repeat, args, log)
         append_row(results_dir, row)
+        if row["status"] == "failed" and hit_daily_quota(Path(args.runs_dir) / name):
+            # Every later run would fail at its first call; stop, so they can be run once the quota is back.
+            log("stopped: the daily token quota is used up; run the same command again later")
+            sys.exit(3)
     log("all done")
 
 

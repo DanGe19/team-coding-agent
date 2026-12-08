@@ -1,0 +1,13 @@
+{
+  "id": "vbug_05_chat_room",
+  "name": "chat_text_invisible",
+  "app": "chat_room",
+  "group": "anticipated",
+  "planted": true,
+  "defect": "The text of every message is drawn in lavender, the colour of other users' cards, so the cards show a name and a time but no readable message.",
+  "view": "chat_room/chat",
+  "files": [
+    "public/style.css"
+  ],
+  "hidden_tests_failing_before_fix": []
+}

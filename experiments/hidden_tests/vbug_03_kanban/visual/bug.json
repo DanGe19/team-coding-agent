@@ -1,0 +1,13 @@
+{
+  "id": "vbug_03_kanban",
+  "name": "kanban_narrow_overflow",
+  "app": "kanban",
+  "group": "anticipated",
+  "planted": true,
+  "defect": "In an 800 px wide window the three columns are forced to 300 px each and no longer stack, so the third column runs off the right edge and the page scrolls sideways. At 1280 px it looks right.",
+  "view": "kanban/board",
+  "files": [
+    "public/style.css"
+  ],
+  "hidden_tests_failing_before_fix": []
+}

@@ -1,0 +1,13 @@
+{
+  "id": "vbug_08_park_waits",
+  "name": "park_legend_colors",
+  "app": "park_waits",
+  "group": "not_anticipated",
+  "planted": true,
+  "defect": "On the map, the marker colours for short and long waits are the wrong way round: a ride with a 45-minute wait is green and a ride with a 13-minute wait is red, against the legend under the map and the colours on the board.",
+  "view": "park_waits/map",
+  "files": [
+    "public/style.css"
+  ],
+  "hidden_tests_failing_before_fix": []
+}
