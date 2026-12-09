@@ -428,9 +428,17 @@ export function summarize(events) {
   return s;
 }
 
+/**
+ * Who an event belongs to. The vision gate writes its events with the agent's role, but the
+ * agent does not take the screenshots or review them: the harness and the critic do.
+ */
+export function roleOf(ev) {
+  return ev.type === 'screenshot' || ev.type === 'visual_check' ? 'vision' : ev.role;
+}
+
 /** "coder · task 1 · round 2", or "vision · review 2" for the vision critic's calls */
 export function who(ev) {
-  return [ev.role || '?', ev.task_id != null ? `task ${ev.task_id}` : null, ev.round != null ? `round ${ev.round}` : null,
+  return [roleOf(ev) || '?', ev.task_id != null ? `task ${ev.task_id}` : null, ev.round != null ? `round ${ev.round}` : null,
     ev.check != null ? `review ${ev.check}` : null]
     .filter(Boolean).join(' · ');
 }

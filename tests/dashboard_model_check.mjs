@@ -11,7 +11,7 @@ import fs from 'node:fs';
 const [modelPath, eventsPath, scorePath] = process.argv.slice(2);
 // Loaded from source so this also works on Node 18, which would read a bare .js file as CommonJS.
 const model = await import('data:text/javascript,' + encodeURIComponent(fs.readFileSync(modelPath, 'utf8')));
-const { summarize, splitRuns, describe, isProblem, groupOf, shortModel, modelLabel, scoreView, tsMs, who, visionHeadline } = model;
+const { summarize, splitRuns, describe, isProblem, groupOf, shortModel, modelLabel, scoreView, tsMs, who, roleOf, visionHeadline } = model;
 
 const events = fs.readFileSync(eventsPath, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6, `${what}: ${a} != ${b}`);
@@ -189,6 +189,9 @@ const usage = { input_tokens: 100, output_tokens: 10, cost_usd: 0.5 };
   near(s.roles[1].cost, 0.0169 + 0.0158, 'critic cost');
   assert.deepEqual(s.calls.map((c) => c.role), ['agent', 'vision', 'agent', 'vision']);   // one step per review
   assert.equal(who({ role: s.calls[3].role, check: s.calls[3].check }), 'vision · review 2');
+  // The gate writes its events with the agent's role; the timeline shows who did the work.
+  assert.deepEqual(['screenshot', 'visual_check', 'tool_call'].map((type) => roleOf({ role: 'agent', type })), ['vision', 'vision', 'agent']);
+  assert.equal(who({ role: 'agent', type: 'visual_check' }), 'vision');
   near(s.spans[0].cost, 1, 'the agent run itself');
   let previous = 0;
   for (let cursor = 0; cursor <= run.length; cursor++) {       // every scrubber position

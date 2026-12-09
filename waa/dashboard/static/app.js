@@ -1,7 +1,7 @@
 // Page logic: poll the server for new events, keep a replay cursor, repaint.
 // All numbers come from summarize() in model.js; this file only draws them.
 import {
-  summarize, splitRuns, describe, who, groupOf, isProblem, tsMs,
+  summarize, splitRuns, describe, who, roleOf, groupOf, isProblem, tsMs,
   fmtDuration, fmtCost, fmtCount, niceTicks, timeTicks, shortModel, modelLabel, scoreView, visionHeadline, times,
 } from './model.js';
 
@@ -286,7 +286,7 @@ function buildRow(ev, startMs) {
     .filter(Boolean).join(' ');
   const head = h('button', { class: 'ev-head', type: 'button', 'aria-expanded': 'false' },
     h('span', { class: 'ev-time', title: ev.ts }, ms != null && startMs != null ? fmtDuration(ms - startMs) : ''),
-    h('span', { class: 'ev-who' }, h('i', { class: `dot ${roleClass(ev.role)}` }), ev.role || '?',
+    h('span', { class: 'ev-who' }, h('i', { class: `dot ${roleClass(roleOf(ev))}` }), roleOf(ev) || '?',
       tags ? h('small', {}, ' ' + tags) : null),
     h('code', { class: 'ev-type' }, ev.type),
     h('span', { class: 'ev-text' }, statusIcon(ev), describe(ev)));

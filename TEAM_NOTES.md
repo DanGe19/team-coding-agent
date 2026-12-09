@@ -91,7 +91,9 @@ What the page shows for each feature:
   screenshot to see it at full size; Previous, Next or the arrow keys step through every screenshot of the
   run, which is how to compare before and after. The critic's tokens and cost are counted in the totals and
   have their own `vision` row in the cost panel; they come from `visual_check.usage`, the only place they are
-  reported. During a live run the screenshots appear before the review's verdict does.
+  reported. The gate writes `screenshot` and `visual_check` events with the agent's role; the timeline shows
+  them as `vision`, since the agent does neither. During a live run the screenshots appear before the review's
+  verdict does.
 - **List price**: when a run used the prompt cache, its costs include the cache discount. The Cost tile and
   the cost panel then also give the list price (`uncached_cost_usd`: the same tokens without the cache), in
   total and per role, which is the figure to compare with runs made without the cache. It appears when the
