@@ -1,0 +1,19 @@
+{
+    "llm_type": "bedrock",
+    "model": "us.anthropic.claude-sonnet-4-6",
+    "max_turns": 60,
+    "playwright.timeout": 180,
+    "supertest.timeout": 120,
+    "protected_files": [
+        ".waa/agent.log",
+        ".waa/config.json",
+        ".waa/instruction.md",
+        ".waa/server.log",
+        "jest.config.js",
+        "tests/api.test.js",
+        "tests/ui.test.js"
+    ],
+    "vision": {
+        "app": "pixel_board"
+    }
+}

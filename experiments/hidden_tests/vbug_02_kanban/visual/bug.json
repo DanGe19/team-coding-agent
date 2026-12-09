@@ -1,0 +1,13 @@
+{
+  "id": "vbug_02_kanban",
+  "name": "kanban_button_overlap",
+  "app": "kanban",
+  "group": "anticipated",
+  "planted": true,
+  "defect": "On every card the row of buttons is drawn on top of the card title, so the title cannot be read.",
+  "view": "kanban/board",
+  "files": [
+    "public/style.css"
+  ],
+  "hidden_tests_failing_before_fix": []
+}

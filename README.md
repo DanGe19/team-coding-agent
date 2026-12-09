@@ -10,7 +10,7 @@ each one separately against executable tests:
 | feature | owner | status |
 |---|---|---|
 | **Team mode** — planner / coder / reviewer; the reviewer can reject work | Jingyang | implemented, under evaluation |
-| **Vision loop** — screenshot the app, fix visual defects | Weichao | planned |
+| **Vision loop** — screenshot the app, fix visual defects | Weichao | implemented: a review gate before the agent may finish (`"vision": {"enabled": true}` in `.waa/config.json`, or the `vision` / `vision_haiku` settings of the runner), ten visual-bug tasks (`targets/vbug_*`, see [targets/README.md](targets/README.md)), sample runs in `experiments/samples/vision_runs/` |
 | **Long-term memory** — lessons stored after each run, retrieved for new tasks | Kaicheng | planned |
 | **Mission control** — live dashboard of agent actions, cost and tests; replay | Jung | live view + replay; shows reviewer v2 checks, per-role models, one-shot runs, memory lessons, vision reviews with their screenshots, and the final hidden-test score |
 

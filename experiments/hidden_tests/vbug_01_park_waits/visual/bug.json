@@ -1,0 +1,15 @@
+{
+  "id": "vbug_01_park_waits",
+  "name": "park_marker_stack",
+  "app": "park_waits",
+  "group": "anticipated",
+  "planted": true,
+  "defect": "On the map, marker positions are set in pixels instead of percent, so all eleven markers pile up in the top-left corner of the map and cover each other.",
+  "view": "park_waits/map",
+  "files": [
+    "public/app.js"
+  ],
+  "hidden_tests_failing_before_fix": [
+    "map view: 11 markers at the right positions, colored, no overlap"
+  ]
+}
