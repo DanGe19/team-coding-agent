@@ -1,7 +1,7 @@
 // Pure functions: events in, view state out. No DOM in this file, so it can be
 // run from Node as well as from the page. Event shapes: docs/EVENTS.md.
 
-export const ROLE_ORDER = ['agent', 'oneshot', 'planner', 'coder', 'reviewer', 'memory'];
+export const ROLE_ORDER = ['agent', 'oneshot', 'planner', 'coder', 'reviewer', 'vision', 'memory'];
 
 const GROUPS = {
   llm_query: 'llm', llm_response: 'llm',
@@ -13,7 +13,7 @@ const GROUPS = {
 };
 
 /** Timeline filter group of an event type. Types without a group of their own
- *  (memory_*, screenshot, anything added later) land in "other" and still show. */
+ *  (memory_*, screenshot, visual_check, anything added later) land in "other" and still show. */
 export function groupOf(type) {
   return GROUPS[type] || 'other';
 }
@@ -24,7 +24,8 @@ export function isProblem(ev) {
   return (ev.type === 'tool_result' && !d.ok)
     || ev.type === 'parse_error'
     || (ev.type === 'test_result' && !d.passed)
-    || (ev.type === 'review_verdict' && (d.verdict === 'REJECT' || !!d.malformed));
+    || (ev.type === 'review_verdict' && (d.verdict === 'REJECT' || !!d.malformed))
+    || (ev.type === 'visual_check' && visionVerdict(d) !== 'pass');
 }
 
 /** "us.anthropic.claude-haiku-4-5-20251001-v1:0" -> "claude-haiku-4-5" */
@@ -107,6 +108,48 @@ function lessonsOf(list) {
     : { text: String(l ?? ''), scope: '', source: '', tags: [], seen: 0 }));
 }
 
+// ---------------------------------------------------------------------- vision
+// The vision gate (single-agent runs) reviews screenshots of the app before the run may end.
+// It writes one `screenshot` event per image, then one `visual_check` per review.
+
+/** 'pass', 'fail', or 'error' for a review that could not run. */
+function visionVerdict(data) {
+  const verdict = String(data.verdict ?? '').toLowerCase();
+  return verdict === 'pass' || verdict === 'fail' ? verdict : 'error';
+}
+
+/** Only a high issue sends the agent back, so severity is kept as its own field. */
+function visionIssues(list) {
+  return (Array.isArray(list) ? list : []).map((i) => (i && typeof i === 'object'
+    ? {
+      severity: String(i.severity ?? '').toLowerCase(), view: String(i.view ?? ''),
+      selector: String(i.selector ?? ''), what: String(i.what ?? ''), fix: String(i.how_to_fix ?? ''),
+    }
+    : { severity: '', view: '', selector: '', what: String(i ?? ''), fix: '' }));
+}
+
+/** One image. `path` is relative to the run folder; the page asks the server for it by that path. */
+function shotOf(path, data = {}) {
+  return {
+    path: String(path), view: String(data.view ?? ''), url: String(data.url ?? ''),
+    width: Number(data.width ?? data.viewport?.width) || null,
+    tile: Number(data.tile) || 1, tiles: Number(data.tiles) || 1,     // a tall page is cut into tiles
+  };
+}
+
+export const times = (n) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
+
+/** The line at the top of the Vision card: "2 reviews, agent sent back once, latest review passed". */
+export function visionHeadline(vision) {
+  const n = vision.checks.length;
+  const judged = vision.checks.filter((c) => c.verdict === 'pass' || c.verdict === 'fail');
+  return [
+    `${n} review${n === 1 ? '' : 's'}`,
+    vision.sentBack ? `agent sent back ${times(vision.sentBack)}` : 'agent not sent back',
+    judged.length ? `latest review ${judged[judged.length - 1].verdict === 'pass' ? 'passed' : 'failed'}` : 'no verdict yet',
+  ].join(', ');
+}
+
 /** `ts` is local time without a zone; Date.parse reads that form as local time. */
 export function tsMs(ev) {
   const t = Date.parse(ev.ts);
@@ -135,12 +178,14 @@ export function summarize(events) {
     count: events.length, team: false, oneshot: false, finished: false,
     startMs: null, endMs: null, elapsedMs: 0,
     cost: 0, inputTokens: 0, outputTokens: 0, llmCalls: 0,
+    listCost: null,   // the same tokens at list price, when the run used the prompt cache (see listPrice below)
     toolCalls: 0, toolErrors: 0, parseErrors: 0,
     tests: [], testRuns: 0,
     tasks: [], reviews: 0, rejects: 0,
     checks: 0, checksFailed: 0, noVerdicts: 0,    // reviewer v2: spec checks, and reviews that returned no verdict
     reviewerVersion: null,
     memory: { used: false, retrievals: [], stored: [], storedSeen: false },
+    vision: { used: false, checks: [], sentBack: 0 },    // one entry per review, with its screenshots
     roles: [],    // per role: calls, tokens, cost, model
     models: [],   // distinct models the roles ran on
     calls: [],    // one per model call: when, who, cost, running total
@@ -154,14 +199,38 @@ export function summarize(events) {
 
   const roleFor = (role) => {
     if (!roles.has(role)) {
-      roles.set(role, { role, calls: 0, inputTokens: 0, outputTokens: 0, cost: 0, model: configured[role] || '' });
+      roles.set(role, { role, calls: 0, inputTokens: 0, outputTokens: 0, cost: 0, listCost: null, model: configured[role] || '' });
     }
     return roles.get(role);
+  };
+  // With the prompt cache on, `cost_usd` includes the cache discount and a usage report also
+  // carries `uncached_cost_usd`: what the same tokens cost at list price. Single calls do not
+  // report it, only a finished agent run (run_end) and a vision review, so what is kept is
+  // the difference per role, added to the cost once no agent run is still open. A cache
+  // write costs more than list price, so the difference can be negative.
+  const listExtra = new Map();
+  const listPrice = (role, u) => {
+    const extra = u.uncached_cost_usd == null ? NaN : Number(u.uncached_cost_usd) - (Number(u.cost_usd) || 0);
+    if (Number.isFinite(extra)) listExtra.set(role, (listExtra.get(role) || 0) + extra);
   };
   const spend = (role, cost, inTok, outTok) => {
     s.cost += cost; s.inputTokens += inTok; s.outputTokens += outTok;
     const r = roleFor(role);
     r.inputTokens += inTok; r.outputTokens += outTok; r.cost += cost;
+  };
+
+  // The review an event belongs to. A screenshot arrives before its review's verdict, so a
+  // review with `verdict: null` is one the critic is still looking at.
+  const reviewFor = (d) => {
+    const checks = s.vision.checks;
+    const n = d.check ?? (checks.find((c) => c.verdict == null)?.check ?? checks.length + 1);
+    let review = checks.find((c) => c.check === n);
+    if (!review) {
+      review = { check: n, turn: null, verdict: null, rejected: false, issues: [], shots: [], sec: null, cost: 0, error: '', t: null };
+      checks.push(review);
+    }
+    s.vision.used = true;
+    return review;
   };
 
   const taskFor = (id) => {
@@ -219,6 +288,7 @@ export function summarize(events) {
       case 'run_end': {
         const u = d.usage || {};
         if (u.model) roleFor(ev.role).model = String(u.model);
+        listPrice(ev.role, u);
         // One-shot mode reports usage only here, not on its llm_response. Without
         // this the run would show $0: put the run's usage on its last model call.
         if (open && open.role === ev.role && !openMetered) {
@@ -261,6 +331,38 @@ export function summarize(events) {
         s.memory.storedSeen = true;
         s.memory.stored.push(...lessonsOf(d.lessons));
         break;
+      case 'screenshot':
+        if (d.path) {
+          const review = reviewFor(d);
+          if (!review.shots.some((x) => x.path === String(d.path))) review.shots.push(shotOf(d.path, d));
+        }
+        break;
+      case 'visual_check': {
+        const review = reviewFor(d);
+        const u = d.usage || {};
+        const cost = Number(u.cost_usd) || 0, inTok = Number(u.input_tokens) || 0, outTok = Number(u.output_tokens) || 0;
+        const n = Number(u.calls) || 0;
+        Object.assign(review, {
+          turn: d.turn ?? null, verdict: visionVerdict(d), rejected: !!d.rejected, issues: visionIssues(d.issues),
+          sec: d.sec ?? null, error: String(d.error ?? ''), cost, t,
+        });
+        for (const path of [...(Array.isArray(d.shots) ? d.shots : []), d.path].filter(Boolean)) {
+          if (!review.shots.some((x) => x.path === String(path))) review.shots.push(shotOf(path));
+        }
+        if (review.rejected) s.vision.sentBack += 1;
+        // The critic's model calls write no llm_response and are not in the agent's run_end
+        // usage: this event is the only place its tokens and cost appear. One review is
+        // several calls, so it is one step of the running total.
+        if (cost || inTok || outTok || n) {
+          spend('vision', cost, inTok, outTok);
+          s.llmCalls += n;
+          roleFor('vision').calls += n;
+          if (u.model) roleFor('vision').model = String(u.model);
+          s.calls.push({ t, role: 'vision', taskId: null, round: null, check: review.check, cost, total: s.cost, inTok, outTok });
+          listPrice('vision', u);
+        }
+        break;
+      }
       case 'team_end': sawTeamEnd = true; break;
       case 'plan_created':
         for (const p of d.tasks || []) {
@@ -302,6 +404,14 @@ export function summarize(events) {
   for (const span of s.spans) {
     if (span.t1 == null) { span.t1 = s.elapsedMs; span.open = true; }
   }
+  if (listExtra.size && !s.spans.some((span) => span.open)) {     // an open run has not reported its list price yet
+    s.listCost = s.cost;
+    for (const [role, extra] of listExtra) {
+      const r = roleFor(role);
+      r.listCost = r.cost + extra;
+      s.listCost += extra;
+    }
+  }
   s.finished = s.team ? sawTeamEnd : sawRunEnd;
   s.tests = [...tests.values()];
   const rank = (role) => { const i = ROLE_ORDER.indexOf(role); return i < 0 ? ROLE_ORDER.length : i; };
@@ -311,9 +421,10 @@ export function summarize(events) {
   return s;
 }
 
-/** "coder · task 1 · round 2" */
+/** "coder · task 1 · round 2", or "vision · review 2" for the vision critic's calls */
 export function who(ev) {
-  return [ev.role || '?', ev.task_id != null ? `task ${ev.task_id}` : null, ev.round != null ? `round ${ev.round}` : null]
+  return [ev.role || '?', ev.task_id != null ? `task ${ev.task_id}` : null, ev.round != null ? `round ${ev.round}` : null,
+    ev.check != null ? `review ${ev.check}` : null]
     .filter(Boolean).join(' · ');
 }
 
@@ -389,6 +500,29 @@ export function describe(ev) {
     case 'memory_stored': {
       const n = (d.lessons || []).length;
       return n ? `Stored ${n} new lesson${n === 1 ? '' : 's'}` : 'No new lessons stored';
+    }
+    case 'screenshot': {
+      const width = d.width ?? d.viewport?.width;
+      const bits = [];
+      if (d.view) bits.push(`view "${clip(d.view, 40)}"`);
+      if (width) bits.push(`${width}px wide`);
+      if (d.tiles > 1) bits.push(`part ${d.tile ?? '?'} of ${d.tiles}`);
+      if (!bits.length && d.path) bits.push(clip(d.path));
+      return 'Screenshot' + (d.check != null ? ` for visual review ${d.check}` : '') + (bits.length ? `: ${bits.join(', ')}` : '');
+    }
+    case 'visual_check': {
+      const head = `Visual review${d.check != null ? ` ${d.check}` : ''}`;
+      const verdict = visionVerdict(d);
+      if (verdict === 'error') return `${head} could not run` + (d.error ? `: ${clip(d.error)}` : '');
+      const issues = visionIssues(d.issues);
+      const high = issues.filter((i) => i.severity === 'high').length;
+      const shots = (d.shots || []).length;
+      const bits = [];
+      if (issues.length) bits.push(`${issues.length} issue${issues.length === 1 ? '' : 's'}, ${high} high`);
+      if (shots) bits.push(`${shots} screenshot${shots === 1 ? '' : 's'}`);
+      if ((d.usage || {}).cost_usd) bits.push(fmtCost(d.usage.cost_usd));
+      const outcome = verdict === 'pass' ? 'passed' : d.rejected ? 'failed, agent sent back' : 'failed, agent not sent back';
+      return `${head} ${outcome}` + (bits.length ? ` (${bits.join(', ')})` : '');
     }
     case 'team_end': {
       const u = d.usage_total || {};

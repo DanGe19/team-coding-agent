@@ -63,6 +63,10 @@
           <header class="card-head"><h2>Tests</h2></header>
           <div id="tests"></div>
         </section>
+        <section class="card" id="vision-card" hidden>
+          <header class="card-head"><h2>Vision <span class="muted">screenshot reviews</span></h2></header>
+          <div id="vision"></div>
+        </section>
         <section class="card" id="score-card" hidden>
           <header class="card-head"><h2>Final score <span class="muted">after the run</span></h2></header>
           <div id="score"></div>
@@ -83,6 +87,18 @@
       </aside>
     </main>
   </div>
+
+  <!-- One screenshot at full size. Opened from a thumbnail in the Vision card. -->
+  <dialog id="shot-viewer" class="viewer" aria-labelledby="shot-title">
+    <header class="viewer-head">
+      <p id="shot-title" class="viewer-title"></p>
+      <span id="shot-count" class="muted"></span>
+      <button id="shot-prev" type="button">Previous</button>
+      <button id="shot-next" type="button">Next</button>
+      <button id="shot-close" type="button">Close</button>
+    </header>
+    <div class="viewer-body"><img id="shot-image" alt=""></div>
+  </dialog>
 
   <div id="tooltip" class="tooltip" hidden></div>
   <script type="module" src="/static/app.js"></script>

@@ -2,7 +2,7 @@
 // All numbers come from summarize() in model.js; this file only draws them.
 import {
   summarize, splitRuns, describe, who, groupOf, isProblem, tsMs,
-  fmtDuration, fmtCost, fmtCount, niceTicks, timeTicks, shortModel, modelLabel, scoreView,
+  fmtDuration, fmtCost, fmtCount, niceTicks, timeTicks, shortModel, modelLabel, scoreView, visionHeadline, times,
 } from './model.js';
 
 const POLL_MS = 1000;
@@ -22,6 +22,8 @@ const state = {
   follow: true,             // live: the cursor sticks to the end
   playing: false, timer: null,
   openTasks: new Set(), tableView: false,
+  openReviews: new Set(),   // vision reviews whose issue list is open
+  shots: [], viewing: 0,    // every screenshot of the run in order, and the one in the viewer
   score: null,              // the folder's test results from /api/score, once it has been scored
   summary: null,
 };
@@ -241,6 +243,7 @@ function statusIcon(ev) {
   if (isProblem(ev)) return icon('bad', '✕ ');
   const good = (ev.type === 'test_result' && d.passed)
     || (ev.type === 'review_verdict' && d.verdict === 'APPROVE')
+    || (ev.type === 'visual_check' && d.verdict === 'pass')
     || (ev.type === 'task_end' && d.final === 'approved');
   return good ? icon('good', '✓ ') : null;
 }
@@ -341,6 +344,7 @@ function render() {
   revealRows();
   renderPlan(s);
   renderTests(s);
+  renderVision(s);
   renderScore(s);
   renderMemory(s);
   renderCost(s);
@@ -416,7 +420,7 @@ function renderKpis(s) {
   const passing = s.tests.filter((t) => t.passed).length;
   const tiles = [
     ['Elapsed', fmtDuration(s.elapsedMs), s.startMs != null ? `started ${new Date(s.startMs).toLocaleTimeString()}` : ''],
-    ['Cost', fmtCost(s.cost), 'estimated from tokens'],
+    ['Cost', fmtCost(s.cost), s.listCost != null ? `${fmtCost(s.listCost)} at list price` : 'estimated from tokens'],
     ['Tokens', fmtCount(s.inputTokens + s.outputTokens), `${fmtCount(s.inputTokens)} in, ${fmtCount(s.outputTokens)} out`],
     ['Model calls', fmtCount(s.llmCalls), `in ${plural(s.spans.length, 'agent run')}`],
     ['Tool calls', fmtCount(s.toolCalls), `${s.toolErrors} failed` + (s.parseErrors ? `, ${s.parseErrors} malformed` : '')],
@@ -426,6 +430,10 @@ function renderKpis(s) {
   if (s.team) {
     tiles.push(['Review rejections', String(s.rejects),
       `of ${plural(s.reviews, 'review')}` + (s.noVerdicts ? `, ${s.noVerdicts} with no verdict` : '')]);
+  }
+  if (s.vision.used) {
+    tiles.push(['Visual reviews', String(s.vision.checks.length),
+      s.vision.sentBack ? `agent sent back ${times(s.vision.sentBack)}` : 'agent not sent back']);
   }
   if (s.checks) tiles.push(['Reviewer checks passing', `${s.checks - s.checksFailed} of ${s.checks}`, `${s.checksFailed} failed`]);
   memo($('kpis'), JSON.stringify(tiles), () => {
@@ -523,6 +531,125 @@ function renderTests(s) {
   });
 }
 
+// --------------------------------------------------------------------- vision
+
+const REVIEW_STATUS = { pass: ['good', '✓', 'Passed'], fail: ['bad', '✕', 'Failed'], error: ['bad', '✕', 'Could not run'] };
+
+function reviewStatus(review) {
+  if (review.verdict == null) return ['live', '●', 'Reviewing'];
+  const [kind, glyph, label] = REVIEW_STATUS[review.verdict];
+  if (review.verdict !== 'fail') return [kind, glyph, label];
+  return [kind, glyph, `${label}, ${review.rejected ? 'agent sent back' : 'agent not sent back'}`];
+}
+
+// The server only serves images from the selected folder's .waa/shots/ (server.py, shot_path).
+const shotUrl = (shot) => `/api/shot?${new URLSearchParams({ source: state.sourceId ?? '', path: shot.path })}`;
+const shotLabel = (shot) => [shot.view, shot.width ? `${shot.width}px` : '', shot.tiles > 1 ? `part ${shot.tile} of ${shot.tiles}` : '']
+  .filter(Boolean).join(' · ') || shot.path.split('/').pop();
+
+function shotThumb(shot, index) {
+  const img = h('img', { src: shotUrl(shot), alt: '', loading: 'lazy' });     // the caption names it
+  const frame = h('span', { class: 'shot-frame' }, img);
+  const button = h('button', { class: 'shot', type: 'button', title: `${shot.path} (open at full size)` },
+    frame, h('span', {}, shotLabel(shot)));
+  img.addEventListener('error', () => {       // the events were copied without the image files
+    frame.replaceChildren('Image file not found');
+    frame.classList.add('missing');
+    button.disabled = true;
+  });
+  button.addEventListener('click', () => openViewer(index));
+  return button;
+}
+
+function visionIssue(issue) {
+  const high = issue.severity === 'high';
+  const where = [issue.view ? `view ${issue.view}` : '', issue.selector].filter(Boolean).join(' · ');
+  return h('li', { class: 'vissue' },
+    h('span', { class: 'vissue-sev' }, high ? icon('bad', '✕ ') : '○ ',
+      issue.severity ? issue.severity[0].toUpperCase() + issue.severity.slice(1) : 'Issue'),
+    h('span', {}, issue.what,
+      where ? h('div', { class: 'check-evidence' }, where) : null,
+      issue.fix ? h('div', { class: 'check-evidence' }, `Fix: ${issue.fix}`) : null));
+}
+
+// One review: its outcome, the screenshots the critic saw, and what it found.
+function reviewNode(review, firstShot) {
+  const [kind, glyph, label] = reviewStatus(review);
+  const meta = [review.turn != null ? `turn ${review.turn}` : null, review.sec != null ? `${review.sec}s` : null,
+    review.cost ? fmtCost(review.cost) : null].filter(Boolean).join(' · ');
+  const key = `${state.runId}:${review.check}`;
+  let issues = null;
+  if (review.issues.length) {
+    const high = review.issues.filter((i) => i.severity === 'high').length;
+    issues = h('details', { class: 'review-issues', open: state.openReviews.has(key) },
+      h('summary', {}, `${plural(review.issues.length, 'issue')}, ${high} high`),
+      h('ul', { class: 'vissues' }, review.issues.map(visionIssue)));
+    issues.addEventListener('toggle', () => {
+      if (issues.open) state.openReviews.add(key); else state.openReviews.delete(key);
+    });
+  }
+  return h('div', { class: 'review' },
+    h('div', { class: 'review-head' },
+      h('span', { class: 'task-title' }, `Review ${review.check}`),
+      h('span', { class: 'badge' }, icon(kind, glyph), label),
+      meta ? h('span', { class: 'review-meta' }, meta) : null),
+    review.error ? h('div', { class: 'check-evidence' }, review.error) : null,
+    review.shots.length
+      ? h('div', { class: 'shots' }, review.shots.map((shot, i) => shotThumb(shot, firstShot + i)))
+      : h('p', { class: 'hint' }, 'No screenshots were taken.'),
+    issues);
+}
+
+// The vision gate: before a single-agent run may end, screenshots of the app are reviewed,
+// and a review with a high issue sends the agent back. The card only appears for runs
+// that have the gate switched on.
+function renderVision(s) {
+  const card = $('vision-card'), el = $('vision');
+  card.hidden = !s.vision.used;
+  const latest = !state.runs.length || state.runs[state.runs.length - 1].id === state.runId;
+  memo(el, JSON.stringify([s.vision, state.sourceId, state.runId, latest]), () => {
+    state.shots = s.vision.checks.flatMap((review) => review.shots.map((shot) => ({ shot, review })));
+    if ($('shot-viewer').open) paintViewer();
+    if (!s.vision.used) return el.replaceChildren();
+    const judged = s.vision.checks.filter((c) => c.verdict === 'pass' || c.verdict === 'fail');
+    const last = judged[judged.length - 1];
+    let firstShot = 0;
+    el.replaceChildren(...[
+      h('p', { class: 'vision-head' },
+        last ? (last.verdict === 'pass' ? icon('good', '✓ ') : icon('bad', '✕ ')) : null, visionHeadline(s.vision)),
+      s.vision.checks.map((review) => {
+        const node = reviewNode(review, firstShot);
+        firstShot += review.shots.length;
+        return node;
+      }),
+      s.vision.checks.some((c) => c.issues.length)
+        ? h('p', { class: 'hint' }, 'Only an issue marked high sends the agent back.') : null,
+      latest ? null : h('p', { class: 'hint' },
+        'Screenshots are files in the folder. A later run here may have replaced the ones from this run.'),
+    ].flat().filter(Boolean));
+  });
+}
+
+function openViewer(index) {
+  state.viewing = index;
+  paintViewer();
+  if (!$('shot-viewer').open) $('shot-viewer').showModal();
+}
+
+function paintViewer() {
+  const viewer = $('shot-viewer'), image = $('shot-image');
+  if (!state.shots.length) { if (viewer.open) viewer.close(); return; }     // replay moved to before the first screenshot
+  const i = state.viewing = Math.max(0, Math.min(state.viewing, state.shots.length - 1));
+  const { shot, review } = state.shots[i];
+  const url = shotUrl(shot);
+  $('shot-title').textContent = `Review ${review.check} (${reviewStatus(review)[2].toLowerCase()}): ${shotLabel(shot)}`;
+  $('shot-count').textContent = `${i + 1} of ${state.shots.length}`;
+  if (image.getAttribute('src') !== url) image.src = url;                    // same image: do not load it again
+  image.alt = `Screenshot for review ${review.check}: ${shotLabel(shot)}`;
+  $('shot-prev').disabled = i === 0;
+  $('shot-next').disabled = i === state.shots.length - 1;
+}
+
 // ---------------------------------------------------------------- final score
 
 function scoreSet(set) {
@@ -609,7 +736,7 @@ function renderMemory(s) {
 
 // ----------------------------------------------------------------- cost chart
 
-const callWho = (c) => who({ role: c.role, task_id: c.taskId, round: c.round });
+const callWho = (c) => who({ role: c.role, task_id: c.taskId, round: c.round, check: c.check });
 
 function tickLabel(value, step) {
   if (value === 0) return '$0';
@@ -750,7 +877,10 @@ function renderCost(s) {
   // When every role ran on one model it is named once; when they differ, on each row.
   const most = Math.max(...s.roles.map((r) => r.cost), 0);
   const mixed = s.models.length > 1;
-  memo(roles, JSON.stringify(s.roles), () => roles.replaceChildren(
+  // With the prompt cache on, the figures above include its discount. The list price is what
+  // the same tokens cost without it: the number to compare with runs made without the cache.
+  const listed = s.roles.filter((r) => r.listCost != null);
+  memo(roles, JSON.stringify([s.roles, s.listCost]), () => roles.replaceChildren(
     s.models.length === 1
       ? h('p', { class: 'hint', title: s.models[0] }, `Model: ${shortModel(s.models[0])}`)
       : '',
@@ -759,7 +889,12 @@ function renderCost(s) {
         h('span', { class: 'role-name' }, h('i', { class: 'dot' }), r.role,
           mixed && r.model ? h('small', { title: r.model }, shortModel(r.model)) : null),
         h('div', { class: 'bar' }, h('div', { class: 'bar-fill', style: `width:${most ? (r.cost / most) * 100 : 0}%` })),
-        h('span', { class: 'figure' }, h('strong', {}, fmtCost(r.cost)), `, ${plural(r.calls, 'call')}`)))));
+        h('span', { class: 'figure' }, h('strong', {}, fmtCost(r.cost)), `, ${plural(r.calls, 'call')}`))),
+    s.listCost != null
+      ? h('p', { class: 'list-price' }, 'At list price, without the prompt-cache discount: ',
+        h('strong', {}, fmtCost(s.listCost)),
+        s.roles.length > 1 ? ` (${listed.map((r) => `${r.role} ${fmtCost(r.listCost)}`).join(', ')})` : '')
+      : ''));
 }
 
 // ----------------------------------------------------------------------- wire
@@ -784,6 +919,17 @@ $('filters').addEventListener('change', (e) => {
   const list = $('events');
   if (e.target.id === 'only-problems') list.classList.toggle('only-problems', e.target.checked);
   else if (e.target.dataset.group) list.classList.toggle(`hide-${e.target.dataset.group}`, !e.target.checked);
+});
+$('shot-prev').addEventListener('click', () => openViewer(state.viewing - 1));
+$('shot-next').addEventListener('click', () => openViewer(state.viewing + 1));
+$('shot-close').addEventListener('click', () => $('shot-viewer').close());
+$('shot-viewer').addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  openViewer(state.viewing + (e.key === 'ArrowRight' ? 1 : -1));
+});
+$('shot-viewer').addEventListener('click', (e) => {     // a click on the backdrop lands on the dialog itself
+  if (e.target === e.currentTarget) e.currentTarget.close();
 });
 new ResizeObserver(scheduleRender).observe($('cost-chart'));
 

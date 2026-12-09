@@ -5,8 +5,9 @@ Mission control: a local web dashboard for WAA runs.
     python -m waa.dashboard targets/kanban    # one folder (can be started before the run)
     python -m waa.dashboard --demo            # synthetic run, to see live mode without an API key
 
-The page reads `.waa/events.jsonl` (docs/EVENTS.md). The one other thing it reads is the
-test reports that scoring leaves in the same folder, for the Final score card (score.py).
+The page reads `.waa/events.jsonl` (docs/EVENTS.md). The only other things it reads are the
+test reports that scoring leaves in the same folder, for the Final score card (score.py),
+and the vision gate's screenshots in `.waa/shots/`, for the Vision card.
 
 Live view works by tailing that file by byte offset, not by EventLog.subscribe():
 subscribers only fire inside the process that emits, and the dashboard runs in a
@@ -16,6 +17,7 @@ HTTP API (all GET, JSON):
     /api/sources                          folders that can be watched
     /api/events?source=ID&offset=N&fid=F  events appended after byte N of that folder's file
     /api/score?source=ID                  visible and hidden test results, once the folder has been scored
+    /api/shot?source=ID&path=P            one screenshot (an image, not JSON); P is the `path` of a `screenshot` event
 """
 import hashlib
 import json
@@ -34,6 +36,8 @@ STATIC_FILES = {
     "app.js": "text/javascript; charset=utf-8",
     "model.js": "text/javascript; charset=utf-8",
 }
+
+SHOT_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
 
 SKIP_DIRS = {"node_modules", "__pycache__"}
 MAX_DEPTH = 4                    # repo root -> experiments/reference/hw3_built/<target>
@@ -131,6 +135,28 @@ def read_events(path: Path, offset: int = 0, fid: str = "") -> Dict[str, Any]:
     return out
 
 
+# ---------------------------------------------------------------- screenshots
+
+def shot_path(working_dir: Path, rel: str) -> Optional[Path]:
+    """The image file that a `screenshot` event's `path` names, or None.
+
+    Event paths are relative to the run folder (`.waa/shots/r1_board_1280_1.png`). The path
+    comes from the page, so it is only followed when it ends up, symlinks resolved, at an
+    image inside that folder's `.waa/shots/`: nothing else in or outside the run is reachable.
+    """
+    if not rel:
+        return None
+    shots = (Path(working_dir) / ".waa" / "shots").resolve()
+    try:
+        target = (Path(working_dir) / rel).resolve()     # an absolute `rel` replaces the folder; checked below
+        target.relative_to(shots)
+    except (OSError, ValueError):
+        return None
+    if target.suffix.lower() not in SHOT_TYPES or not target.is_file():
+        return None
+    return target
+
+
 # ----------------------------------------------------------------------- HTTP
 
 class Handler(BaseHTTPRequestHandler):
@@ -153,6 +179,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._events(query)
             elif url.path == "/api/score":
                 self._score(query)
+            elif url.path == "/api/shot":
+                self._shot(query)
             else:
                 self._json({"error": "not found"}, 404)
         except (BrokenPipeError, ConnectionResetError):
@@ -183,6 +211,19 @@ class Handler(BaseHTTPRequestHandler):
         if Path(source["path"]) in self.server.synthetic:      # the demo folder: nothing there can be scored
             score.update(synthetic=True, command=None)
         self._json(score)
+
+    def _shot(self, query: Dict[str, List[str]]):
+        source = self.server.lookup(query.get("source", [""])[0])
+        if source is None:
+            return self._json({"error": "unknown source"}, 404)
+        path = shot_path(source["path"], query.get("path", [""])[0])
+        try:
+            body = path.read_bytes() if path else None
+        except OSError:
+            body = None
+        if body is None:
+            return self._json({"error": "no such screenshot"}, 404)
+        self._send(200, SHOT_TYPES[path.suffix.lower()], body)
 
     def _static(self, name: str):
         ctype = STATIC_FILES.get(name)       # whitelist: nothing else on disk is reachable

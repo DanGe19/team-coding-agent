@@ -1,7 +1,7 @@
 """Dashboard: folder discovery, tailing events.jsonl, HTTP API, demo streams, the final score
-read from the scorer's test reports, and the page's numbers (static/model.js, run with Node).
-No browser needed."""
-import json, shutil, subprocess, sys, tempfile, threading, unittest, urllib.error, urllib.parse, urllib.request
+read from the scorer's test reports, the vision gate's screenshots, and the page's numbers
+(static/model.js, run with Node). No browser needed."""
+import json, os, shutil, subprocess, sys, tempfile, threading, unittest, urllib.error, urllib.parse, urllib.request
 from datetime import datetime
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from waa.dashboard import server as dashboard
 from waa.dashboard.demo import HAIKU, SONNET, play, play_all, play_oneshot, write_demo_score
 from waa.dashboard.score import guess_task, read_score, score_command
-from waa.dashboard.server import discover, events_path, make_server, read_events
+from waa.dashboard.server import discover, events_path, make_server, read_events, shot_path
 from waa.events import EventLog, EVENT_TYPES
 
 
@@ -300,6 +300,53 @@ class TestDashboard(unittest.TestCase):
             server.synthetic.add(self.run)                       # what --demo does for its folder
             marked = score(source)
             self.assertEqual((marked["synthetic"], marked["command"], marked["scored"]), (True, None, True))
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    # ------------------------------------------------------------ screenshots
+
+    def test_screenshots_are_served_only_from_the_shots_folder(self):
+        """The Vision card shows the images that `screenshot` events name. The path comes from
+        the page, so nothing but an image inside the run's own .waa/shots/ may be answered."""
+        png = bytes.fromhex("89504e470d0a1a0a") + b"only the first bytes of a real image"
+        write_lines(self.path, "A", 1)
+        shots = self.run / ".waa" / "shots"
+        shots.mkdir()
+        (shots / "r1_board_1280_1.png").write_bytes(png)
+        (shots / "r1 wide+view_800_1.JPG").write_bytes(png)      # a name that needs URL quoting
+        (shots / "notes.txt").write_text("not an image")
+        (self.run / ".waa" / "config.png").write_bytes(png)      # an image, but not a screenshot
+        outside = self.root / "outside.png"
+        outside.write_bytes(png)
+        os.symlink(outside, shots / "link.png")                  # inside the folder by name only
+
+        self.assertEqual(shot_path(self.run, ".waa/shots/r1_board_1280_1.png"), shots / "r1_board_1280_1.png")
+        refused = [".waa/shots/notes.txt", ".waa/config.png", ".waa/events.jsonl", ".waa/shots/../config.png",
+                   "../../outside.png", str(outside), ".waa/shots/link.png", ".waa/shots/missing.png",
+                   ".waa/shots", "", "\x00.png"]
+        for rel in refused:
+            self.assertIsNone(shot_path(self.run, rel), rel)
+
+        server = make_server([self.root], port=0)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+
+        def get(source, rel):
+            query = urllib.parse.urlencode({"source": source, "path": rel})
+            try:
+                with urllib.request.urlopen(f"{base}/api/shot?{query}", timeout=5) as res:
+                    return res.status, res.headers.get_content_type(), res.read()
+            except urllib.error.HTTPError as e:
+                return e.code, e.headers.get_content_type(), e.read()
+        try:
+            with urllib.request.urlopen(f"{base}/api/sources") as r:
+                source = json.loads(r.read())["sources"][0]["id"]
+            self.assertEqual(get(source, ".waa/shots/r1_board_1280_1.png"), (200, "image/png", png))
+            self.assertEqual(get(source, ".waa/shots/r1 wide+view_800_1.JPG"), (200, "image/jpeg", png))
+            for rel in refused:
+                self.assertEqual(get(source, rel)[:2], (404, "application/json"), rel)
+            self.assertEqual(get("nope", ".waa/shots/r1_board_1280_1.png")[0], 404)
         finally:
             server.shutdown()
             server.server_close()

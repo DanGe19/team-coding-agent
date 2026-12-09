@@ -27,7 +27,7 @@ visible and hidden test of a new task against its reference solution (API + UI).
 | tests/test_testing_tools.py | 10 | pass (installs Playwright) |
 | tests/test_team_mock.py | 4 | pass (team mode, mock LLM) |
 | tests/test_events.py | 3 | pass (event stream) |
-| tests/test_dashboard.py | 11 | pass (dashboard server, demo runs, final score from test reports, page numbers via Node; no browser) |
+| tests/test_dashboard.py | 12 | pass (dashboard server, demo runs, final score from test reports, vision screenshots, page numbers via Node; no browser) |
 
 Run one with `python tests/<file>.py`.
 
@@ -69,10 +69,10 @@ python -m waa.dashboard --demo --open                  # synthetic one-shot run,
 new run appears in the Folder dropdown the same way.
 
 Replay needs no extra step. Every `waa` run records itself by appending each event to
-`.waa/events.jsonl` as it happens, and everything but the Final score card is drawn from that file alone: the live view reads it
+`.waa/events.jsonl` as it happens, and everything but the Final score card and the Vision card's images is drawn from that file alone: the live view reads it
 as it grows, and Play or the scrubber redraws from the same events up to a chosen point. Any folder
-that still has its `events.jsonl` can be replayed later, on any machine. Event types the page does not
-know yet (`screenshot`, `visual_check`) appear in the timeline as plain rows.
+that still has its `events.jsonl` can be replayed later, on any machine (keep `.waa/shots/` with it for the
+screenshots). An event type the page does not know yet appears in the timeline as a plain row.
 
 What the page shows for each feature:
 
@@ -86,6 +86,16 @@ What the page shows for each feature:
   lessons learned from it; the lesson-writing call has its own row in the cost panel.
 - **Hidden tests**: a Final score card shows hidden and visible tests passed (API and UI), with the name and
   first error lines of each failing test. Details below.
+- **Vision**: a Vision card (only for runs with the vision gate on) lists each review: passed or failed, whether
+  the agent was sent back, the screenshots the critic saw, and its issues with their severity. Click a
+  screenshot to see it at full size; Previous, Next or the arrow keys step through every screenshot of the
+  run, which is how to compare before and after. The critic's tokens and cost are counted in the totals and
+  have their own `vision` row in the cost panel; they come from `visual_check.usage`, the only place they are
+  reported. During a live run the screenshots appear before the review's verdict does.
+- **List price**: when a run used the prompt cache, its costs include the cache discount. The Cost tile and
+  the cost panel then also give the list price (`uncached_cost_usd`: the same tokens without the cache), in
+  total and per role, which is the figure to compare with runs made without the cache. It appears when the
+  agent run ends, because single model calls do not report it.
 
 **Final score.** The Tests card shows only what the agent ran itself. The hidden tests are run afterwards, by
 `experiments/run_experiments.py` (every experiment run) or by hand for a folder you ran yourself:
@@ -107,9 +117,11 @@ scoring writes no events. The card picks the score up within a few seconds, and 
 The score belongs to the folder, so with several runs in one folder it is the score after the latest one.
 In `--demo` the score is made up and the card says so.
 
-The demo covers all five, so each can be checked without a key.
+The demo covers the first five, so each can be checked without a key. Vision needs real screenshots, so
+check it on recorded runs: `python -m waa.dashboard experiments/samples/vision_runs` (three sample runs
+that come with the vision feature).
 
-Code: `waa/dashboard/` (`server.py` serves and tails, `static/model.js` turns events into numbers,
+Code: `waa/dashboard/` (`server.py` serves and tails, and hands out images from a run's `.waa/shots/` only, `static/model.js` turns events into numbers,
 `static/app.js` draws them, `score.py` reads the scorer's test reports, `demo.py` writes the synthetic runs). No extra dependencies, no build step,
 and no changes to the agent: the server tails the file from its own process. `tests/dashboard_model_check.mjs`
 checks `model.js` with Node; `tests/test_dashboard.py` runs it and skips that one test if Node is missing.

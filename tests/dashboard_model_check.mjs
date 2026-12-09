@@ -11,7 +11,7 @@ import fs from 'node:fs';
 const [modelPath, eventsPath, scorePath] = process.argv.slice(2);
 // Loaded from source so this also works on Node 18, which would read a bare .js file as CommonJS.
 const model = await import('data:text/javascript,' + encodeURIComponent(fs.readFileSync(modelPath, 'utf8')));
-const { summarize, splitRuns, describe, isProblem, groupOf, shortModel, modelLabel, scoreView, tsMs } = model;
+const { summarize, splitRuns, describe, isProblem, groupOf, shortModel, modelLabel, scoreView, tsMs, who, visionHeadline } = model;
 
 const events = fs.readFileSync(eventsPath, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6, `${what}: ${a} != ${b}`);
@@ -148,13 +148,117 @@ const usage = { input_tokens: 100, output_tokens: 10, cost_usd: 0.5 };
   assert.ok(isProblem(ev('review_verdict', 'reviewer', { verdict: 'APPROVE', malformed: true })));
   assert.ok(!isProblem(ev('review_verdict', 'reviewer', { verdict: 'APPROVE' })));
 }
-{ // Memory with nothing to give, lessons as bare strings, and an event type the page has no panel for.
+{ // Memory with nothing to give, lessons as bare strings, and an event type with no timeline group of its own.
   const s = summarize([ev('memory_retrieved', 'agent', { query: 'q', lessons: [] }), ev('memory_stored', 'memory', { lessons: ['plain'] }),
     ev('screenshot', 'coder', { path: 'a.png' })]);
   assert.deepEqual([s.memory.used, s.memory.retrievals[0].lessons.length, s.memory.stored[0].text], [true, 0, 'plain']);
   assert.match(describe(ev('memory_retrieved', 'agent', { lessons: [] })), /^No lessons/);
   assert.equal(groupOf('screenshot'), 'other');
   assert.equal(summarize([]).memory.used, false);
+}
+
+// ---------------------------------------------------------------------- vision
+// Shapes as the vision gate writes them (waa/vision_gate.py): one screenshot per image, then
+// one visual_check per review. The critic's calls write no llm_response and are not in the
+// agent's run_end usage, so visual_check.usage is the only place its cost appears.
+{
+  const shot = (check, width) => ev('screenshot', 'agent', {
+    path: `.waa/shots/r${check}_board_${width}_1.png`, url: 'http://localhost:3000/',
+    viewport: { width, height: 800 }, view: 'board', width, tile: 1, tiles: 1, check });
+  const critic = { model: HAIKU, calls: 3, input_tokens: 8000, output_tokens: 1700, cost_usd: 0.0169 };
+  const high = { severity: 'high', view: 'board', selector: '.card-title', what: 'Titles are covered', how_to_fix: 'Stack them' };
+  const run = [
+    ev('run_start', 'agent'), ev('llm_response', 'agent', { usage }),
+    shot(1, 1280), shot(1, 800),
+    ev('visual_check', 'agent', { check: 1, turn: 29, verdict: 'fail', rejected: true, issues: [high], sec: 17.2, usage: critic,
+      shots: ['.waa/shots/r1_board_1280_1.png', '.waa/shots/r1_board_800_1.png'] }),
+    ev('llm_response', 'agent', { usage }),
+    shot(2, 1280),
+    ev('visual_check', 'agent', { check: 2, turn: 39, verdict: 'pass', rejected: false, issues: [{ severity: 'medium', what: 'm' }], sec: 11,
+      usage: { ...critic, calls: 2, cost_usd: 0.0158 }, shots: ['.waa/shots/r2_board_1280_1.png'] }),
+    ev('run_end', 'agent', { usage: { calls: 2, input_tokens: 200, output_tokens: 20, cost_usd: 1, model: HAIKU } }),
+  ];
+  const s = summarize(run);
+
+  // Cost: the agent's two calls plus both reviews, the critic as its own role.
+  near(s.cost, 1 + 0.0169 + 0.0158, 'agent and critic cost');
+  assert.deepEqual([s.llmCalls, s.inputTokens, s.outputTokens], [2 + 5, 200 + 16000, 20 + 3400]);
+  assert.deepEqual(s.roles.map((r) => [r.role, r.calls, r.model]), [['agent', 2, HAIKU], ['vision', 5, HAIKU]]);
+  near(s.roles[1].cost, 0.0169 + 0.0158, 'critic cost');
+  assert.deepEqual(s.calls.map((c) => c.role), ['agent', 'vision', 'agent', 'vision']);   // one step per review
+  assert.equal(who({ role: s.calls[3].role, check: s.calls[3].check }), 'vision · review 2');
+  near(s.spans[0].cost, 1, 'the agent run itself');
+  let previous = 0;
+  for (let cursor = 0; cursor <= run.length; cursor++) {       // every scrubber position
+    const at = summarize(run.slice(0, cursor));
+    assert.ok(at.cost >= previous - 1e-9, `vision: cost went down at event ${cursor}`);
+    previous = at.cost;
+    if (at.calls.length) near(at.calls.at(-1).total, at.cost, `vision: running total at event ${cursor}`);
+  }
+
+  // The card: reviews with their screenshots and issues.
+  assert.deepEqual([s.vision.used, s.vision.sentBack], [true, 1]);
+  assert.deepEqual(s.vision.checks.map((c) => [c.check, c.verdict, c.rejected, c.shots.length, c.turn]),
+    [[1, 'fail', true, 2, 29], [2, 'pass', false, 1, 39]]);
+  assert.deepEqual(s.vision.checks[0].shots[1],
+    { path: '.waa/shots/r1_board_800_1.png', view: 'board', url: 'http://localhost:3000/', width: 800, tile: 1, tiles: 1 });
+  assert.deepEqual(s.vision.checks[0].issues, [{ severity: 'high', view: 'board', selector: '.card-title', what: 'Titles are covered', fix: 'Stack them' }]);
+  near(s.vision.checks[0].cost, 0.0169, 'cost of review 1');
+  assert.equal(visionHeadline(s.vision), '2 reviews, agent sent back once, latest review passed');
+
+  // Live: the screenshots of review 2 are there before its verdict is.
+  const mid = summarize(run.slice(0, 7));
+  assert.deepEqual(mid.vision.checks.map((c) => [c.verdict, c.shots.length]), [['fail', 2], [null, 1]]);
+  assert.equal(visionHeadline(mid.vision), '2 reviews, agent sent back once, latest review failed');
+  near(mid.cost, 1 + 0.0169, 'cost before review 2 returns');
+  assert.equal(summarize(run.slice(0, 2)).vision.used, false);                 // card stays hidden until the gate fires
+  assert.equal(summarize(run.slice(0, 3)).vision.checks[0].verdict, null);
+  assert.equal(visionHeadline(summarize(run.slice(0, 3)).vision), '1 review, agent not sent back, no verdict yet');
+
+  // Timeline text.
+  assert.equal(describe(run[2]), 'Screenshot for visual review 1: view "board", 1280px wide');
+  assert.equal(describe(run[4]), 'Visual review 1 failed, agent sent back (1 issue, 1 high, 2 screenshots, $0.017)');
+  assert.equal(describe(run[7]), 'Visual review 2 passed (1 issue, 0 high, 1 screenshot, $0.016)');
+  assert.deepEqual([isProblem(run[4]), isProblem(run[7]), isProblem(run[2])], [true, false, false]);
+  assert.match(describe(ev('screenshot', 'agent', { path: 'a.png', tile: 2, tiles: 3, check: 1 })), /part 2 of 3/);
+
+  // A review that could not run costs nothing and is not a verdict; the gate also stops
+  // sending the agent back once its rounds are used up.
+  const broken = ev('visual_check', 'agent', { check: 1, turn: 5, verdict: 'error', rejected: false, issues: [], shots: [], usage: {}, error: 'FileNotFoundError: no index.js to start' });
+  const b = summarize([broken, ev('visual_check', 'agent', { check: 2, verdict: 'fail', rejected: false, issues: [high], usage: critic })]);
+  assert.deepEqual(b.vision.checks.map((c) => [c.verdict, c.cost > 0]), [['error', false], ['fail', true]]);
+  assert.equal(b.calls.length, 1);
+  assert.equal(visionHeadline(b.vision), '2 reviews, agent not sent back, latest review failed');
+  assert.equal(describe(broken), 'Visual review 1 could not run: FileNotFoundError: no index.js to start');
+  assert.match(describe(ev('visual_check', 'agent', { check: 2, verdict: 'fail', rejected: false, issues: [high] })), /failed, agent not sent back \(1 issue, 1 high\)$/);
+  assert.ok(isProblem(broken));
+  assert.deepEqual(summarize([broken]).roles, []);
+
+  // The older event shape in docs/EVENTS.md (no review number, one path on the verdict) still groups.
+  const old = summarize([ev('screenshot', 'coder', { path: 'a.png', url: 'u' }), ev('visual_check', 'coder', { path: 'a.png', verdict: 'pass', issues: ['plain'] }),
+    ev('screenshot', 'coder', { path: 'b.png' })]);
+  assert.deepEqual(old.vision.checks.map((c) => [c.check, c.verdict, c.shots.map((x) => x.path)]), [[1, 'pass', ['a.png']], [2, null, ['b.png']]]);
+  assert.equal(old.vision.checks[0].issues[0].what, 'plain');
+  assert.equal(summarize([]).vision.used, false);
+}
+
+// ------------------------------------------------------------------ list price
+// With the prompt cache on, cost_usd includes the cache discount, and a finished agent run
+// and a vision review also report uncached_cost_usd: the same tokens at list price.
+{
+  const run = [
+    ev('run_start', 'agent'), ev('llm_response', 'agent', { usage: { ...usage, cache_read_tokens: 90 } }),
+    ev('visual_check', 'agent', { check: 1, verdict: 'pass', issues: [],       // a cache write costs more than list price
+      usage: { calls: 1, input_tokens: 50, output_tokens: 5, cost_usd: 0.03, uncached_cost_usd: 0.025 } }),
+    ev('run_end', 'agent', { usage: { calls: 1, input_tokens: 100, output_tokens: 10, cost_usd: 0.5, uncached_cost_usd: 3.4 } }),
+  ];
+  const s = summarize(run);
+  near(s.cost, 0.53, 'cost with the cache discount');
+  near(s.listCost, 3.4 + 0.025, 'list price');
+  assert.deepEqual(s.roles.map((r) => [r.role, +r.listCost.toFixed(6)]), [['agent', 3.4], ['vision', 0.025]]);
+  assert.equal(summarize(run.slice(0, 3)).listCost, null);     // the agent run is still open: its list price is not known yet
+  const plain = summarize([ev('run_start', 'agent'), ev('llm_response', 'agent', { usage }), ev('run_end', 'agent', { usage })]);
+  assert.deepEqual([plain.listCost, plain.roles[0].listCost], [null, null]);   // no cache, nothing to add
 }
 assert.equal(shortModel(HAIKU), 'claude-haiku-4-5');
 assert.equal(shortModel(SONNET), 'claude-sonnet-4-6');
