@@ -50,6 +50,12 @@ export function modelLabel(summary) {
   };
 }
 
+const SCORE_SETS = {
+  hidden: ['Hidden tests', 'never shown to the agent'],
+  visual: ['Visual tests', 'hidden tests of how the page looks'],     // vision tasks only
+  visible: ['Visible tests', 'shipped with the task'],
+};
+
 /**
  * What the Final score card says. `score` is the server's /api/score answer for the folder
  * (null while it loads) and `lastEventMs` the time of the folder's newest event. Scoring
@@ -61,8 +67,8 @@ export function scoreView(score, lastEventMs = null) {
   if (!score.scored) return { state: 'unscored', command: score.command, synthetic: !!score.synthetic };
   const sets = score.sets.map((set) => ({
     set: set.set,
-    label: set.set === 'hidden' ? 'Hidden tests' : 'Visible tests',
-    note: set.set === 'hidden' ? 'never shown to the agent' : 'shipped with the task',
+    label: (SCORE_SETS[set.set] || SCORE_SETS.visible)[0],
+    note: (SCORE_SETS[set.set] || SCORE_SETS.visible)[1],
     passed: set.passed, failed: set.failed, total: set.total, broken: set.broken,
     clean: set.total > 0 && set.failed === 0 && set.broken === 0 && set.parts.every((p) => p.ran),
     headline: set.total ? `${set.passed} of ${set.total} passed` : 'No test ran',
@@ -79,7 +85,7 @@ export function scoreView(score, lastEventMs = null) {
   }));
   return {
     state: 'scored', sets, command: score.command, scoredAt: score.scored_at, synthetic: !!score.synthetic,
-    hasHidden: sets.some((s) => s.set === 'hidden'),
+    hasHidden: sets.some((s) => s.set === 'hidden' || s.set === 'visual'),     // the visual tests are hidden too
     stale: lastEventMs != null && score.scored_at != null && lastEventMs > score.scored_at,
   };
 }
@@ -156,14 +162,15 @@ export function tsMs(ev) {
   return Number.isNaN(t) ? null : t;
 }
 
-/** One folder's file can hold several `waa` invocations; split them by run_id. */
+/** One folder's file can hold several `waa` invocations; split them by run_id. `startMs` is when a run began. */
 export function splitRuns(events) {
   const runs = new Map();
   for (const ev of events) {
     const id = ev.run_id || '(no run id)';
-    if (!runs.has(id)) runs.set(id, { id, events: [], team: false, oneshot: false });
+    if (!runs.has(id)) runs.set(id, { id, events: [], team: false, oneshot: false, startMs: null });
     const run = runs.get(id);
     run.events.push(ev);
+    if (run.startMs == null) run.startMs = tsMs(ev);
     if (ev.type === 'team_start') run.team = true;
     if (ev.type === 'run_start' && isOneshot(ev)) run.oneshot = true;
   }

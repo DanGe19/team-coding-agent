@@ -1,5 +1,5 @@
 """
-The final score of a run folder: what the visible and hidden tests said after the agent finished.
+The final score of a run folder: what the visible, hidden and visual tests said after the agent finished.
 
 Scoring is not part of a run and writes no events. `experiments/run_experiments.py` and
 `experiments/evaluate_dir.py` run the tests afterwards and leave the test runners' own
@@ -7,8 +7,14 @@ reports in the run folder:
 
     .waa/jest_report_{visible,hidden}.json   Jest's --json output          (API tests)
     .waa/pw_report_{visible,hidden}.json     Playwright's json reporter    (UI tests)
+    .waa/pw_report_visual.json               Playwright's json reporter    (visual tests)
 
-read_score() turns those four files into the small summary the page draws. It only reads.
+The visual tests are the hidden UI tests under tests/hidden/visual/: each measures the page
+for the visual defect of a vision task (vbug_*). The runner counts them apart from the other
+hidden tests, so they are a set of their own here. A folder without them has no such report.
+
+read_score() turns those files into the small summary the page draws. It only reads.
+reset_score() deletes those report files, and nothing else, so the folder reads as not scored.
 Counts follow run_jest() / run_playwright() in run_experiments.py, so they agree with
 results.csv. One thing is added: a test file that could not even load counts as 0 passed
 and 0 failed there, so it is reported here as `broken`, with the reason.
@@ -20,8 +26,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-SETS = ("hidden", "visible")
+SETS = ("hidden", "visual", "visible")
 KINDS = {"api": "jest_report", "ui": "pw_report"}
+SET_KINDS = {"visual": ("ui",)}      # the visual tests are Playwright tests only
 HIDDEN_TESTS = Path(__file__).resolve().parents[2] / "experiments" / "hidden_tests"
 
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
@@ -120,13 +127,18 @@ def _part(report: Path, kind: str, tests_dir: Path) -> Optional[Dict[str, Any]]:
 def _test_kinds(working_dir: Path, which: str) -> List[str]:
     """Which kinds of test files the folder holds for a set, the way evaluate() collects them."""
     tests = working_dir / "tests"
-    base = tests / "hidden" if which == "hidden" else tests
+    base = tests if which == "visible" else tests / "hidden"
     kinds = set()
     if base.is_dir():
         for path in base.rglob("*.test.js"):
-            if which == "visible" and "hidden" in path.relative_to(tests).parts:
-                continue
-            kinds.add("ui" if path.name == "ui.test.js" else "api")
+            parts = path.relative_to(tests).parts
+            ui = path.name == "ui.test.js"
+            if which == "visible":
+                if "hidden" in parts:
+                    continue
+            elif (ui and "visual" in parts) != (which == "visual"):
+                continue                 # a UI test under hidden/visual/ belongs to the visual set only
+            kinds.add("ui" if ui else "api")
     return sorted(kinds)
 
 
@@ -145,12 +157,36 @@ def guess_task(folder_name: str, hidden_root: Path = HIDDEN_TESTS) -> Optional[s
 
 def score_command(working_dir: Path, label: str, hidden_root: Path = HIDDEN_TESTS) -> str:
     """The command that scores this folder. evaluate_dir.py takes the task from the folder name
-    (the part before `__`), so the task is spelled out whenever that guess would miss."""
+    (the part before `__`), so the task is spelled out whenever that guess would miss. A folder
+    that matches no hidden test set gets the name evaluate_dir.py would use for it, so the
+    command can be pasted as it is; only the visible tests run for such a folder."""
     task = guess_task(working_dir.name, hidden_root)
     command = f"python experiments/evaluate_dir.py {shlex.quote(label)}"
+    first = working_dir.name.split("__")[0]
     if task is None:
-        return command + " <task>"
-    return command if task == working_dir.name.split("__")[0] else f"{command} {task}"
+        return f"{command} {shlex.quote(first)}"
+    return command if task == first else f"{command} {task}"
+
+
+def report_paths(working_dir: Path) -> List[Path]:
+    """Every report file read_score() looks for in a folder, whether it is there or not."""
+    waa = Path(working_dir) / ".waa"
+    return [waa / f"{KINDS[kind]}_{which}.json" for which in SETS for kind in SET_KINDS.get(which, tuple(KINDS))]
+
+
+def reset_score(working_dir: Path) -> List[str]:
+    """Delete the folder's test reports, so that it reads as not scored. Returns the names of
+    the files removed. The app, its tests, the events and results.csv are not touched; scoring
+    the folder again writes new reports. A report that cannot be deleted raises OSError."""
+    removed = []
+    for report in report_paths(working_dir):
+        try:
+            report.unlink()
+        except FileNotFoundError:
+            continue
+        _cache.pop(str(report), None)
+        removed.append(report.name)
+    return removed
 
 
 def read_score(working_dir: Path, label: Optional[str] = None, hidden_root: Path = HIDDEN_TESTS) -> Dict[str, Any]:
@@ -161,8 +197,8 @@ def read_score(working_dir: Path, label: Optional[str] = None, hidden_root: Path
     times: List[float] = []
     for which in SETS:
         parts = []
-        for kind, stem in KINDS.items():
-            part = _part(working_dir / ".waa" / f"{stem}_{which}.json", kind, tests_dir)
+        for kind in SET_KINDS.get(which, tuple(KINDS)):
+            part = _part(working_dir / ".waa" / f"{KINDS[kind]}_{which}.json", kind, tests_dir)   # see report_paths()
             if part is not None:
                 parts.append(part)
                 times.append(part["at"])

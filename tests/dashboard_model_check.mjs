@@ -23,6 +23,8 @@ const runs = splitRuns(events);
 assert.equal(runs.length, 2);
 assert.deepEqual(runs.map((r) => [r.oneshot, r.team]), [[true, false], [false, true]]);
 const [oneshot, team] = runs.map((r) => r.events);
+assert.deepEqual(runs.map((r) => r.startMs), [tsMs(oneshot[0]), tsMs(team[0])], 'a run starts at its first event');
+assert.equal(splitRuns([{ run_id: 'a', type: 'run_start' }])[0].startMs, null, 'no timestamp, no start');
 
 // ------------------------------------------------------------------- one-shot
 // Its llm_response has no usage; tokens and cost arrive with run_end.
@@ -295,6 +297,18 @@ assert.equal(modelLabel(summarize([])), null);                 // nothing named 
   assert.deepEqual(rough.sets[0].parts, ['API 0 of 0, 1 test file could not run', 'UI did not run']);
   assert.equal(scoreView({ scored: true, scored_at: 5, command: 'c', sets: [rough.sets[1]].map(() => (
     { set: 'visible', passed: 1, failed: 0, total: 1, broken: 0, failures: [], parts: [] })) }).hasHidden, false);
+
+  // a vision task: the visual tests are a set of their own, between hidden and visible
+  const ui = (passed, failed) => [{ kind: 'ui', ran: true, passed, failed, broken: 0 }];
+  const vision = scoreView({ scored: true, scored_at: 5, command: 'c', sets: [
+    { set: 'visual', passed: 0, failed: 3, total: 3, broken: 0, parts: ui(0, 3),
+      failures: [{ kind: 'ui', title: 'the board is drawn', detail: 'Error: the canvas is empty', file: 'hidden/visual/ui.test.js' }] },
+    { set: 'visible', passed: 26, failed: 0, total: 26, broken: 0, failures: [], parts: ui(26, 0) }] });
+  assert.deepEqual(vision.sets.map((s) => [s.set, s.label, s.note, s.headline, s.clean]), [
+    ['visual', 'Visual tests', 'hidden tests of how the page looks', '0 of 3 passed', false],
+    ['visible', 'Visible tests', 'shipped with the task', '26 of 26 passed', true]]);
+  assert.deepEqual(vision.sets[0].parts, ['UI 0 of 3']);
+  assert.equal(vision.hasHidden, true);                        // the visual tests are hidden tests too
 }
 
 console.log('dashboard model: ok');

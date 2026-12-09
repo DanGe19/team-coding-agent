@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from waa.dashboard import server as dashboard
 from waa.dashboard.demo import HAIKU, SONNET, play, play_all, play_oneshot, write_demo_score
-from waa.dashboard.score import guess_task, read_score, score_command
+from waa.dashboard.score import guess_task, read_score, report_paths, reset_score, score_command
 from waa.dashboard.server import discover, events_path, make_server, read_events, shot_path
 from waa.events import EventLog, EVENT_TYPES
 
@@ -262,13 +262,42 @@ class TestDashboard(unittest.TestCase):
         v = read_score(self.run, "x", hidden)["sets"][1]         # rewritten report is read again
         self.assertEqual((v["broken"], v["failures"][0]["title"]), (1, "Playwright could not run the tests"))
 
+        # visual tests (vision tasks): hidden UI tests under tests/hidden/visual/, with a report of their own
+        self.report("pw_report_hidden.json", {"errors": [], "stats": {"expected": 2, "unexpected": 0, "flaky": 0}, "suites": []})
+        self.report("pw_report_visual.json", {
+            "errors": [], "stats": {"startTime": "2026-12-08T00:19:40.000Z", "expected": 1, "unexpected": 1, "flaky": 0},
+            "suites": [{"title": "hidden/visual/ui.test.js", "file": "hidden/visual/ui.test.js", "specs": [
+                {"title": "card buttons do not cover the card title (1280px)", "ok": True, "file": "hidden/visual/ui.test.js",
+                 "tests": [{"status": "expected", "results": [{"status": "passed"}]}]},
+                {"title": "card buttons do not cover the card title (800px)", "ok": False, "file": "hidden/visual/ui.test.js",
+                 "tests": [{"status": "unexpected", "results": [{"status": "failed", "error": {"message": "Error: 3 titles are covered"}}]}]}]}]})
+        (tests / "hidden" / "visual").mkdir(parents=True)
+        (tests / "hidden" / "visual" / "ui.test.js").write_text("")
+        (tests / "hidden" / "api.test.js").write_text("")
+        score = read_score(self.run, "x", hidden)
+        self.assertEqual([s["set"] for s in score["sets"]], ["hidden", "visual", "visible"])
+        h, vis = score["sets"][0], score["sets"][1]
+        self.assertEqual((vis["passed"], vis["failed"], vis["total"]), (1, 1, 2))
+        self.assertEqual(vis["parts"], [{"kind": "ui", "ran": True, "passed": 1, "failed": 1, "broken": 0}])
+        self.assertEqual([(f["kind"], f["file"], f["title"], f["detail"]) for f in vis["failures"]], [
+            ("ui", "hidden/visual/ui.test.js", "card buttons do not cover the card title (800px)", "Error: 3 titles are covered")])
+        # the visual test file is not a hidden UI test that "did not run": hidden keeps its two reports
+        self.assertEqual([(p["kind"], p["ran"]) for p in h["parts"]], [("api", True), ("ui", True)])
+        (self.run / ".waa" / "pw_report_hidden.json").unlink()   # a vision task whose only hidden UI test is the visual one
+        self.assertEqual([p["kind"] for p in read_score(self.run, "x", hidden)["sets"][0]["parts"]], ["api"])
+        (self.run / ".waa" / "jest_report_hidden.json").unlink() # no other hidden test at all: the visual set stands alone
+        self.assertEqual([s["set"] for s in read_score(self.run, "x", hidden)["sets"]], ["visual", "visible"])
+
         # the command names the task whenever evaluate_dir.py could not guess it from the folder name
         self.assertEqual([guess_task(n, hidden) for n in ("kanban__team__r1", "kanban-live", "shop_ops_xl-2", "shop_ops-2", "other")],
                          ["kanban", "kanban", "shop_ops_xl", "shop_ops", None])
         self.assertEqual(score_command(self.root / "kanban-live", "runs/kanban-live", hidden),
                          "python experiments/evaluate_dir.py runs/kanban-live kanban")
         self.assertEqual(score_command(self.root / "my run", "runs/my run", hidden),
-                         "python experiments/evaluate_dir.py 'runs/my run' <task>")
+                         "python experiments/evaluate_dir.py 'runs/my run' 'my run'")
+        # no hidden test set for the task: still a command that can be pasted, never a placeholder
+        self.assertEqual(score_command(self.root / "vbug_10_tetris__vision_haiku__r2", "runs/vbug_10_tetris__vision_haiku__r2", hidden),
+                         "python experiments/evaluate_dir.py runs/vbug_10_tetris__vision_haiku__r2 vbug_10_tetris")
 
     def test_score_over_http_and_demo_score(self):
         write_lines(self.path, "A", 1)
@@ -305,6 +334,65 @@ class TestDashboard(unittest.TestCase):
             server.server_close()
 
     # ------------------------------------------------------------ screenshots
+
+    def test_reset_deletes_the_test_reports_and_nothing_else(self):
+        write_lines(self.path, "A", 1)
+        waa = self.run / ".waa"
+        names = ["jest_report_hidden.json", "pw_report_hidden.json", "pw_report_visual.json",
+                 "jest_report_visible.json", "pw_report_visible.json"]
+        self.assertEqual([p.name for p in report_paths(self.run)], names)
+        keep = [waa / "events.jsonl", waa / "usage.json", waa / "pw_report_other.json", self.run / "jest_report_hidden.json"]
+
+        def fill(which=names):
+            for name in which:
+                self.report(name, {"numPassedTests": 1, "numFailedTests": 0, "stats": {"expected": 1}})
+        for path in keep[1:]:
+            path.write_text("{}")
+        fill()
+        self.assertTrue(read_score(self.run, "x")["scored"])
+        self.assertEqual(reset_score(self.run), names)
+        self.assertFalse(read_score(self.run, "x")["scored"])
+        self.assertEqual(reset_score(self.run), [])                  # nothing left to delete: not an error
+        self.assertTrue(all(p.exists() for p in keep))
+
+        server = make_server([self.root], port=0)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+
+        def post(path, headers=None):
+            request = urllib.request.Request(base + path, data=b"", method="POST", headers=headers or {})
+            try:
+                with urllib.request.urlopen(request) as r:
+                    return r.status, json.loads(r.read())
+            except urllib.error.HTTPError as e:
+                return e.code, json.loads(e.read())
+        try:
+            with urllib.request.urlopen(f"{base}/api/sources") as r:
+                source = urllib.parse.quote(json.loads(r.read())["sources"][0]["id"])
+            reset = f"/api/score/reset?source={source}"
+            fill()
+            self.assertEqual(post(reset, {"Origin": "http://elsewhere.example"})[0], 403)    # another site's page
+            self.assertEqual(post("/api/score/reset?source=../../etc")[0], 404)
+            self.assertEqual(post(f"/api/score?source={source}")[0], 404)                    # only the reset is a POST
+            with self.assertRaises(urllib.error.HTTPError) as get:                           # and it is not a GET
+                urllib.request.urlopen(base + reset)
+            self.assertEqual(get.exception.code, 404)
+            self.assertTrue(all((waa / n).exists() for n in names))                          # none of those deleted anything
+
+            status, body = post(reset, {"Origin": base})                                     # the dashboard's own page
+            self.assertEqual((status, body["scored"], body["sets"], body["removed"]), (200, False, [], names))
+            self.assertIn("evaluate_dir.py", body["command"])
+            self.assertFalse(any((waa / n).exists() for n in names))
+            self.assertTrue(all(p.exists() for p in keep))
+            self.assertEqual(post(reset)[1]["removed"], [])
+
+            fill(names[:1])
+            server.synthetic.add(self.run)                                                   # the demo's folder
+            self.assertEqual(post(reset)[0], 400)
+            self.assertTrue((waa / names[0]).exists())
+        finally:
+            server.shutdown()
+            server.server_close()
 
     def test_screenshots_are_served_only_from_the_shots_folder(self):
         """The Vision card shows the images that `screenshot` events name. The path comes from

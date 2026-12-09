@@ -13,11 +13,14 @@ Live view works by tailing that file by byte offset, not by EventLog.subscribe()
 subscribers only fire inside the process that emits, and the dashboard runs in a
 separate process from `waa`. Replay is the same data read from offset 0.
 
-HTTP API (all GET, JSON):
+HTTP API (GET and JSON, except where noted):
     /api/sources                          folders that can be watched
     /api/events?source=ID&offset=N&fid=F  events appended after byte N of that folder's file
-    /api/score?source=ID                  visible and hidden test results, once the folder has been scored
+    /api/score?source=ID                  visible, hidden and visual test results, once the folder has been scored
     /api/shot?source=ID&path=P            one screenshot (an image, not JSON); P is the `path` of a `screenshot` event
+    POST /api/score/reset?source=ID       delete that folder's test reports, so that it is not scored; answers like /api/score
+
+The reset is the only request that changes anything on disk, and those report files are all it deletes.
 """
 import hashlib
 import json
@@ -27,7 +30,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 from urllib.parse import parse_qs, urlsplit
 
-from .score import read_score
+from .score import read_score, reset_score
 
 STATIC_DIR = Path(__file__).parent / "static"
 STATIC_FILES = {
@@ -186,6 +189,16 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass                             # the browser tab went away mid-response
 
+    def do_POST(self):
+        url = urlsplit(self.path)
+        try:
+            if url.path == "/api/score/reset":
+                self._reset_score(parse_qs(url.query))
+            else:
+                self._json({"error": "not found"}, 404)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
     def _sources(self):
         sources = self.server.refresh()
         self._json({
@@ -211,6 +224,23 @@ class Handler(BaseHTTPRequestHandler):
         if Path(source["path"]) in self.server.synthetic:      # the demo folder: nothing there can be scored
             score.update(synthetic=True, command=None)
         self._json(score)
+
+    def _reset_score(self, query: Dict[str, List[str]]):
+        # Any web page open in the same browser can make it POST here. The browser names the
+        # sending page in `Origin`, so a request from another site is told apart and refused.
+        origin = self.headers.get("Origin")
+        if origin is not None and urlsplit(origin).netloc != self.headers.get("Host", ""):
+            return self._json({"error": "request from another site refused"}, 403)
+        source = self.server.lookup(query.get("source", [""])[0])
+        if source is None:
+            return self._json({"error": "unknown source"}, 404)
+        if Path(source["path"]) in self.server.synthetic:
+            return self._json({"error": "the demo's score cannot be reset"}, 400)
+        try:
+            removed = reset_score(source["path"])
+        except OSError as e:
+            return self._json({"error": f"a test report could not be deleted: {e}"}, 500)
+        self._json({**read_score(source["path"], source["id"]), "removed": removed})
 
     def _shot(self, query: Dict[str, List[str]]):
         source = self.server.lookup(query.get("source", [""])[0])

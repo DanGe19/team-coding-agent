@@ -124,6 +124,32 @@ async function refreshScore() {
   }
 }
 
+// Reset the final score: the server deletes the folder's test reports, and the folder is not
+// scored until the scoring command runs again. It is the only thing the page changes on disk,
+// so it asks first.
+async function resetScore() {
+  const id = state.sourceId;
+  if (id == null) return;
+  const name = $('source').selectedOptions[0]?.textContent || id;
+  if (!window.confirm(`Reset the final score of ${name}?\n\n`
+    + 'This deletes the test reports in its .waa folder. The app, its tests and the recorded run are kept. '
+    + 'To score the folder again, run the scoring command.')) return;
+  const button = $('score-reset');
+  button.disabled = true;
+  try {
+    const res = await fetch(`/api/score/reset?${new URLSearchParams({ source: id })}`, { method: 'POST', cache: 'no-store' });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+    if (id !== state.sourceId) return;        // the folder was switched while waiting
+    state.score = body;
+    scheduleRender();
+  } catch (e) {
+    window.alert(`The score was not reset: ${e.message}`);
+  } finally {
+    button.disabled = false;
+  }
+}
+
 let pollTimer = null;
 let polling = false;
 
@@ -199,16 +225,22 @@ function showRun(run) {
   scheduleRender();
 }
 
+/** Date and time in the reader's own format: "Dec 4, 2026, 11:25 PM", or "Dec 4, 11:25 PM" where space is tight. */
+const fmtWhen = (when, short = false) => new Date(when).toLocaleString([], short
+  ? { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
+  : { dateStyle: 'medium', timeStyle: 'short' });
+
 function syncRunSelect() {
   const kind = (r) => (r.team ? 'team' : r.oneshot ? 'one-shot' : 'single agent');
-  const key = JSON.stringify(state.runs.map((r) => [r.id, kind(r)]));
+  const label = (r) => (r.startMs != null ? `${fmtWhen(r.startMs)} · ${kind(r)} · ${r.id}` : `${r.id} (${kind(r)})`);
+  const key = JSON.stringify(state.runs.map(label));
   const select = $('run');
   if (key !== state.runsKey) {
     state.runsKey = key;
     select.replaceChildren(
       h('option', { value: 'latest' }, 'Latest'),
       ...[...state.runs].reverse().map((r) =>
-        h('option', { value: r.id }, `${r.id} (${kind(r)})`)));
+        h('option', { value: r.id }, label(r))));
   }
   select.value = state.runs.some((r) => r.id === state.runChoice) ? state.runChoice : 'latest';
 }
@@ -419,7 +451,7 @@ function renderReplay(s) {
 function renderKpis(s) {
   const passing = s.tests.filter((t) => t.passed).length;
   const tiles = [
-    ['Elapsed', fmtDuration(s.elapsedMs), s.startMs != null ? `started ${new Date(s.startMs).toLocaleTimeString()}` : ''],
+    ['Elapsed', fmtDuration(s.elapsedMs), s.startMs != null ? `started ${fmtWhen(s.startMs, true)}` : ''],
     ['Cost', fmtCost(s.cost), s.listCost != null ? `${fmtCost(s.listCost)} at list price` : 'estimated from tokens'],
     ['Tokens', fmtCount(s.inputTokens + s.outputTokens), `${fmtCount(s.inputTokens)} in, ${fmtCount(s.outputTokens)} out`],
     ['Model calls', fmtCount(s.llmCalls), `in ${plural(s.spans.length, 'agent run')}`],
@@ -666,7 +698,7 @@ function scoreSet(set) {
       f.detail ? h('div', { class: 'check-evidence' }, f.detail) : null))) : null);
 }
 
-// What the visible and hidden tests said once the agent was done. Scoring is a separate
+// What the visible, hidden and visual tests said once the agent was done. Scoring is a separate
 // command, so this card is about the folder as it is now, not about the replay position.
 function renderScore(s) {
   const card = $('score-card'), el = $('score');
@@ -674,6 +706,7 @@ function renderScore(s) {
   const view = scoreView(state.score, lastMs);
   const latest = !state.runs.length || state.runs[state.runs.length - 1].id === state.runId;
   card.hidden = view.state === 'loading';
+  $('score-reset').hidden = view.state !== 'scored' || view.synthetic;     // the demo's score is not on offer
   memo(el, JSON.stringify([view, latest, s.finished]), () => {
     if (view.state === 'loading') return el.replaceChildren();
     const command = view.command ? [
@@ -700,7 +733,7 @@ function renderScore(s) {
       view.stale ? command : null,
       view.sets.map(scoreSet),
       view.hasHidden ? null : h('p', { class: 'hint' }, 'No hidden test results in this folder.'),
-      h('p', { class: 'hint' }, `Scored ${new Date(view.scoredAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}.`
+      h('p', { class: 'hint' }, `Scored ${fmtWhen(view.scoredAt)}.`
         + (latest ? '' : ' The score is for the folder after its latest run, not the run selected here.')),
     ].flat().filter(Boolean));
   });
@@ -920,6 +953,7 @@ $('filters').addEventListener('change', (e) => {
   if (e.target.id === 'only-problems') list.classList.toggle('only-problems', e.target.checked);
   else if (e.target.dataset.group) list.classList.toggle(`hide-${e.target.dataset.group}`, !e.target.checked);
 });
+$('score-reset').addEventListener('click', resetScore);
 $('shot-prev').addEventListener('click', () => openViewer(state.viewing - 1));
 $('shot-next').addEventListener('click', () => openViewer(state.viewing + 1));
 $('shot-close').addEventListener('click', () => $('shot-viewer').close());
