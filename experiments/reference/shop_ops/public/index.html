@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ShopOps</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+  <h1>ShopOps</h1>
+  <label>User <select id="user"></select></label>
+  <nav>
+    <button id="tab-products" class="tab active">Products</button>
+    <button id="tab-inventory" class="tab">Inventory</button>
+    <button id="tab-orders" class="tab">Orders</button>
+    <button id="tab-purchases" class="tab">Purchases</button>
+    <button id="tab-reports" class="tab">Reports</button>
+  </nav>
+  <div id="message"></div>
+</header>
+<main>
+  <section id="view-products">
+    <form id="product-form">
+      <input id="p-sku" placeholder="SKU"> <input id="p-name" placeholder="Name"> <input id="p-price" placeholder="Price ($)">
+      <input id="p-reorder" placeholder="Reorder point" value="0"> <button id="p-save" type="submit">Save</button>
+    </form>
+    <table id="products"><thead><tr><th>SKU</th><th>Name</th><th>Price</th><th>Status</th></tr></thead><tbody></tbody></table>
+  </section>
+  <section id="view-inventory" hidden>
+    <form id="transfer-form">
+      <input id="t-sku" placeholder="SKU">
+      <select id="t-from"><option>A</option><option>B</option></select> →
+      <select id="t-to"><option>B</option><option>A</option></select>
+      <input id="t-qty" placeholder="Qty"> <button id="t-send" type="submit">Transfer</button>
+    </form>
+    <table id="inventory"><thead><tr><th>SKU</th><th>A (on hand/reserved)</th><th>B</th><th>Available</th><th></th></tr></thead><tbody></tbody></table>
+  </section>
+  <section id="view-orders" hidden>
+    <table id="orders"><thead><tr><th>#</th><th>Customer</th><th>Status</th><th>Total</th></tr></thead><tbody></tbody></table>
+    <div id="order-detail" hidden>
+      <h2>Order <span id="od-id"></span> <span id="od-status"></span></h2>
+      <ul id="od-lines"></ul>
+      <div id="od-money"></div>
+      <div id="od-actions"></div>
+    </div>
+  </section>
+  <section id="view-purchases" hidden>
+    <table id="purchase-orders"><thead><tr><th>#</th><th>Supplier</th><th>Status</th><th>Lines</th><th></th></tr></thead><tbody></tbody></table>
+  </section>
+  <section id="view-reports" hidden>
+    <div>Inventory value: <strong id="valuation-total"></strong></div>
+    <h3>Low stock</h3><ul id="low-stock"></ul>
+    <h3>Sales</h3>
+    <table id="sales-table"><thead><tr><th>Date</th><th>Orders</th><th>Revenue</th></tr></thead><tbody></tbody></table>
+    <h3>Top products</h3><ol id="top-products"></ol>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

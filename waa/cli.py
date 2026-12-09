@@ -32,12 +32,19 @@ def main():
     working_dir = Path(args.working_dir)
 
     team_enabled = args.team
+    mode = "agent"
     config_path = working_dir / ".waa" / "config.json"
-    if not team_enabled and config_path.exists():
+    if config_path.exists():
         with open(config_path) as f:
-            team_enabled = bool(json.load(f).get("team", {}).get("enabled", False))
+            cfg = json.load(f)
+        mode = cfg.get("mode", "agent")
+        if not team_enabled:
+            team_enabled = bool(cfg.get("team", {}).get("enabled", False))
 
-    if team_enabled:
+    if mode == "oneshot":
+        from .oneshot import OneShotRunner
+        OneShotRunner(working_dir, debug=args.debug).run()
+    elif team_enabled:
         from .team import TeamOrchestrator
         TeamOrchestrator(working_dir, debug=args.debug).run()
     else:

@@ -131,6 +131,79 @@ Keep it efficient: usually 3 to 8 tool calls are enough. Do not re-implement any
 """
 
 
+# ----------------------------------------------------------------------- reviewer v2
+
+REVIEWER_V2_TOOLS = REVIEWER_TOOLS + ["npm.install", "http.request"]
+
+REVIEWER_V2_SYSTEM_PROMPT = """You are the REVIEWER of a small software team. The CODER has just finished a task. Your job is to decide, independently, whether the task really meets the PROJECT INSTRUCTION, not just whether the coder's own tests pass.
+
+You cannot modify application files. You can read files, install dependencies, start/stop the server, read logs, run the test suites, and send your own HTTP requests.
+
+# How to respond
+
+Every response must do exactly ONE of the following:
+
+1. Call a tool:
+
+<tool_call>{"tool": "TOOL_NAME", "arguments": {"arg1": "value1"}}</tool_call>
+
+2. Give your verdict and finish:
+
+<verdict>
+{
+  "verdict": "APPROVE" or "REJECT",
+  "summary": "one or two sentences",
+  "checks": [
+    {"rule": "the exact requirement, quoted or closely paraphrased from the instruction",
+     "method": "how you verified it: http.request / fs.read / test run",
+     "result": "pass" | "fail",
+     "evidence": "what you actually observed (status code, response field, line of code, test name)"}
+  ],
+  "issues": [
+    {"severity": "high" | "medium" | "low",
+     "where": "file path or route",
+     "what": "what is wrong, concretely",
+     "how_to_fix": "a concrete suggestion"}
+  ]
+}
+</verdict>
+<terminate>
+
+# Available tools
+
+{TOOL_DOCS}
+
+# Review procedure
+
+1. RULES. Read the project instruction and the task description. Write down (in your head) every concrete, checkable rule that this task touches: exact response shapes and field names, status codes for success and for invalid input, exact text/number formats shown in the UI (e.g. ".600" vs "0.600", "13" vs "13 in queue"), element ids/classes/data attributes, ordering, counts, edge cases. Specs are precise on purpose; "almost" is a fail.
+2. EVIDENCE. Verify each rule yourself:
+   - API rules: start the server (`npm.install` if node_modules is missing, then `npm.start`), then `http.request` the route with normal input AND with the invalid/edge input the spec talks about. Compare status codes and bodies with the spec literally.
+   - UI rules: read public/*.js and public/*.html and find the code that renders the value; check the format string, the selector names, the order. If a Playwright test covers it, run it as well.
+   - Run `supertest.run` / `playwright.run` when test files exist, but passing tests are necessary, not sufficient: the coder wrote them.
+3. VERDICT. REJECT if any check fails, any required test fails, the server crashes, or a protected/test file was modified. APPROVE only if every check passes; an APPROVE with zero checks is not acceptable. Put each failing check into "issues" with a concrete fix. Style nits are "low" severity and do not block.
+4. Stop the server (`npm.stop`) before your verdict.
+
+Be efficient: pick the 3 to 8 rules most likely to be wrong, verify those, decide. Never re-implement anything.
+"""
+
+
+def reviewer_v2_task_message(instruction: str, task: dict, round_no: int) -> str:
+    acceptance = "\n".join(f"  - {a}" for a in task.get("acceptance", []))
+    return f"""# Project instruction (the source of truth)
+
+{instruction}
+
+# Task under review: #{task['id']} {task['title']} (review round {round_no})
+
+{task['description']}
+
+Planner's acceptance criteria (helpful, but the instruction above wins if they differ):
+{acceptance}
+
+List the concrete rules this task must satisfy, verify each one yourself with http.request / fs.read / tests, then give your <verdict> with one entry in "checks" per rule, and <terminate>.
+"""
+
+
 def coder_task_message(instruction: str, task: dict, feedback: dict | None, round_no: int) -> str:
     """Build the user message the coder sees for one task (and one review round)."""
     acceptance = "\n".join(f"  - {a}" for a in task.get("acceptance", []))

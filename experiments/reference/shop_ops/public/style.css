@@ -1,0 +1,14 @@
+body { font-family: system-ui, sans-serif; margin: 0; padding: 1rem; color: #222; }
+header { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+nav .tab { padding: .3rem .7rem; border: 1px solid #bbb; background: #f4f4f4; cursor: pointer; }
+nav .tab.active { background: #246; color: #fff; border-color: #246; }
+#message { color: #a00; min-height: 1.2em; width: 100%; }
+table { border-collapse: collapse; width: 100%; margin-top: .6rem; }
+td, th { border-bottom: 1px solid #ddd; padding: .3rem .5rem; text-align: left; }
+.order-row { cursor: pointer; }
+.badge { padding: .1rem .4rem; border-radius: .4rem; background: #ddd; font-size: .85rem; }
+.badge-draft { background: #eee; } .badge-confirmed { background: #ffe8a3; } .badge-shipped { background: #b9e3f0; }
+.badge-delivered { background: #9ed69e; } .badge-cancelled { background: #f3c0c0; }
+.is-low { color: #a00; font-weight: 600; }
+form { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+#od-actions button { margin-right: .4rem; }

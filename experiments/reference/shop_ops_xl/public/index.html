@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ShopOps XL</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+  <h1>ShopOps XL</h1>
+  <label>User <select id="user"></select></label>
+  <nav>
+    <button id="tab-products" class="tab active">Products</button>
+    <button id="tab-inventory" class="tab">Inventory</button>
+    <button id="tab-orders" class="tab">Orders</button>
+    <button id="tab-purchases" class="tab">Purchases</button>
+    <button id="tab-reports" class="tab">Reports</button>
+    <button id="tab-bundles" class="tab">Bundles</button>
+    <button id="tab-invoices" class="tab">Invoices</button>
+    <button id="tab-notifications" class="tab">Notifications <span id="notif-count">0</span></button>
+  </nav>
+  <div id="clock">Today <span id="today"></span> <input id="clock-date" type="date"> <button id="clock-set" type="button">Set</button></div>
+  <div id="message"></div>
+</header>
+<main>
+  <section id="view-products">
+    <form id="product-form">
+      <input id="p-sku" placeholder="SKU"> <input id="p-name" placeholder="Name"> <input id="p-price" placeholder="Price ($)">
+      <input id="p-reorder" placeholder="Reorder point" value="0"> <button id="p-save" type="submit">Save</button>
+    </form>
+    <table id="products"><thead><tr><th>SKU</th><th>Name</th><th>Price</th><th>Status</th></tr></thead><tbody></tbody></table>
+  </section>
+  <section id="view-inventory" hidden>
+    <form id="transfer-form">
+      <input id="t-sku" placeholder="SKU">
+      <select id="t-from"><option>A</option><option>B</option></select> →
+      <select id="t-to"><option>B</option><option>A</option></select>
+      <input id="t-qty" placeholder="Qty"> <button id="t-send" type="submit">Transfer</button>
+    </form>
+    <table id="inventory"><thead><tr><th>SKU</th><th>A (on hand/reserved)</th><th>B</th><th>Available</th><th></th></tr></thead><tbody></tbody></table>
+  </section>
+  <section id="view-orders" hidden>
+    <table id="orders"><thead><tr><th>#</th><th>Customer</th><th>Status</th><th>Total</th></tr></thead><tbody></tbody></table>
+    <div id="order-detail" hidden>
+      <h2>Order <span id="od-id"></span> <span id="od-status"></span></h2>
+      <ul id="od-lines"></ul>
+      <div id="od-money"></div>
+      <div id="od-invoice"></div>
+      <div id="od-actions"></div>
+    </div>
+  </section>
+  <section id="view-purchases" hidden>
+    <table id="purchase-orders"><thead><tr><th>#</th><th>Supplier</th><th>Status</th><th>Lines</th><th></th></tr></thead><tbody></tbody></table>
+  </section>
+  <section id="view-reports" hidden>
+    <div>Inventory value: <strong id="valuation-total"></strong></div>
+    <h3>Low stock</h3><ul id="low-stock"></ul>
+    <h3>Sales</h3>
+    <table id="sales-table"><thead><tr><th>Date</th><th>Orders</th><th>Revenue</th></tr></thead><tbody></tbody></table>
+    <h3>Top products</h3><ol id="top-products"></ol>
+  </section>
+  <section id="view-bundles" hidden>
+    <table id="bundles"><thead><tr><th>SKU</th><th>Name</th><th>Price</th><th>Available</th><th>Status</th></tr></thead><tbody></tbody></table>
+  </section>
+  <section id="view-invoices" hidden>
+    <form id="pay-form">
+      <input id="pay-number" placeholder="INV-0001"> <input id="pay-amount" placeholder="Amount ($)">
+      <select id="pay-method"><option>card</option><option>transfer</option><option>cash</option></select>
+      <button id="pay-send" type="submit">Record payment</button>
+    </form>
+    <table id="invoices"><thead><tr><th>Number</th><th>Order</th><th>Amount</th><th>Paid</th><th>Credited</th><th>Status</th></tr></thead><tbody></tbody></table>
+  </section>
+  <section id="view-notifications" hidden>
+    <ul id="notifications"></ul>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

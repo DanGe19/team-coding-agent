@@ -12,6 +12,7 @@
     <h1>Mission control</h1>
     <label>Folder <select id="source"></select></label>
     <label>Run <select id="run"></select></label>
+    <p id="model" class="model" hidden></p>
     <p id="status" class="status" role="status"></p>
   </header>
 
@@ -46,6 +47,7 @@
             <label><input type="checkbox" data-group="test" checked> Tests</label>
             <label><input type="checkbox" data-group="team" checked> Team</label>
             <label><input type="checkbox" data-group="run" checked> Runs</label>
+            <label><input type="checkbox" data-group="vision" checked> Vision</label>
             <label><input type="checkbox" data-group="other" checked> Other</label>
             <label class="sep"><input type="checkbox" id="only-problems"> Problems only</label>
           </div>
@@ -62,6 +64,21 @@
           <header class="card-head"><h2>Tests</h2></header>
           <div id="tests"></div>
         </section>
+        <section class="card" id="vision-card" hidden>
+          <header class="card-head"><h2>Vision <span class="muted">screenshot reviews</span></h2></header>
+          <div id="vision"></div>
+        </section>
+        <section class="card" id="score-card" hidden>
+          <header class="card-head">
+            <h2>Final score <span class="muted">after the run</span></h2>
+            <button id="score-reset" type="button" class="quiet" hidden title="Delete this folder's test reports">Reset</button>
+          </header>
+          <div id="score"></div>
+        </section>
+        <section class="card" id="memory-card" hidden>
+          <header class="card-head"><h2>Memory</h2></header>
+          <div id="memory"></div>
+        </section>
         <section class="card">
           <header class="card-head">
             <h2>Cost over time</h2>
@@ -74,6 +91,18 @@
       </aside>
     </main>
   </div>
+
+  <!-- One screenshot at full size. Opened from a thumbnail in the Vision card. -->
+  <dialog id="shot-viewer" class="viewer" aria-labelledby="shot-title">
+    <header class="viewer-head">
+      <p id="shot-title" class="viewer-title"></p>
+      <span id="shot-count" class="muted"></span>
+      <button id="shot-prev" type="button">Previous</button>
+      <button id="shot-next" type="button">Next</button>
+      <button id="shot-close" type="button">Close</button>
+    </header>
+    <div class="viewer-body"><img id="shot-image" alt=""></div>
+  </dialog>
 
   <div id="tooltip" class="tooltip" hidden></div>
   <script type="module" src="/static/app.js"></script>

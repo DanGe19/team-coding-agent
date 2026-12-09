@@ -5,15 +5,22 @@ Mission control: a local web dashboard for WAA runs.
     python -m waa.dashboard targets/kanban    # one folder (can be started before the run)
     python -m waa.dashboard --demo            # synthetic run, to see live mode without an API key
 
-The page reads `.waa/events.jsonl` (docs/EVENTS.md) and nothing else.
+The page reads `.waa/events.jsonl` (docs/EVENTS.md). The only other things it reads are the
+test reports that scoring leaves in the same folder, for the Final score card (score.py),
+and the vision gate's screenshots in `.waa/shots/`, for the Vision card.
 
 Live view works by tailing that file by byte offset, not by EventLog.subscribe():
 subscribers only fire inside the process that emits, and the dashboard runs in a
 separate process from `waa`. Replay is the same data read from offset 0.
 
-HTTP API (all GET, JSON):
+HTTP API (GET and JSON, except where noted):
     /api/sources                          folders that can be watched
     /api/events?source=ID&offset=N&fid=F  events appended after byte N of that folder's file
+    /api/score?source=ID                  visible, hidden and visual test results, once the folder has been scored
+    /api/shot?source=ID&path=P            one screenshot (an image, not JSON); P is the `path` of a `screenshot` event
+    POST /api/score/reset?source=ID       delete that folder's test reports, so that it is not scored; answers like /api/score
+
+The reset is the only request that changes anything on disk, and those report files are all it deletes.
 """
 import hashlib
 import json
@@ -23,6 +30,8 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 from urllib.parse import parse_qs, urlsplit
 
+from .score import read_score, reset_score
+
 STATIC_DIR = Path(__file__).parent / "static"
 STATIC_FILES = {
     "index.html": "text/html; charset=utf-8",
@@ -30,6 +39,8 @@ STATIC_FILES = {
     "app.js": "text/javascript; charset=utf-8",
     "model.js": "text/javascript; charset=utf-8",
 }
+
+SHOT_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
 
 SKIP_DIRS = {"node_modules", "__pycache__"}
 MAX_DEPTH = 4                    # repo root -> experiments/reference/hw3_built/<target>
@@ -127,6 +138,28 @@ def read_events(path: Path, offset: int = 0, fid: str = "") -> Dict[str, Any]:
     return out
 
 
+# ---------------------------------------------------------------- screenshots
+
+def shot_path(working_dir: Path, rel: str) -> Optional[Path]:
+    """The image file that a `screenshot` event's `path` names, or None.
+
+    Event paths are relative to the run folder (`.waa/shots/r1_board_1280_1.png`). The path
+    comes from the page, so it is only followed when it ends up, symlinks resolved, at an
+    image inside that folder's `.waa/shots/`: nothing else in or outside the run is reachable.
+    """
+    if not rel:
+        return None
+    shots = (Path(working_dir) / ".waa" / "shots").resolve()
+    try:
+        target = (Path(working_dir) / rel).resolve()     # an absolute `rel` replaces the folder; checked below
+        target.relative_to(shots)
+    except (OSError, ValueError):
+        return None
+    if target.suffix.lower() not in SHOT_TYPES or not target.is_file():
+        return None
+    return target
+
+
 # ----------------------------------------------------------------------- HTTP
 
 class Handler(BaseHTTPRequestHandler):
@@ -147,10 +180,24 @@ class Handler(BaseHTTPRequestHandler):
                 self._sources()
             elif url.path == "/api/events":
                 self._events(query)
+            elif url.path == "/api/score":
+                self._score(query)
+            elif url.path == "/api/shot":
+                self._shot(query)
             else:
                 self._json({"error": "not found"}, 404)
         except (BrokenPipeError, ConnectionResetError):
             pass                             # the browser tab went away mid-response
+
+    def do_POST(self):
+        url = urlsplit(self.path)
+        try:
+            if url.path == "/api/score/reset":
+                self._reset_score(parse_qs(url.query))
+            else:
+                self._json({"error": "not found"}, 404)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
 
     def _sources(self):
         sources = self.server.refresh()
@@ -168,6 +215,45 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             return self._json({"error": "offset must be an integer"}, 400)
         self._json(read_events(events_path(source["path"]), offset, query.get("fid", [""])[0]))
+
+    def _score(self, query: Dict[str, List[str]]):
+        source = self.server.lookup(query.get("source", [""])[0])
+        if source is None:
+            return self._json({"error": "unknown source"}, 404)
+        score = read_score(source["path"], source["id"])
+        if Path(source["path"]) in self.server.synthetic:      # the demo folder: nothing there can be scored
+            score.update(synthetic=True, command=None)
+        self._json(score)
+
+    def _reset_score(self, query: Dict[str, List[str]]):
+        # Any web page open in the same browser can make it POST here. The browser names the
+        # sending page in `Origin`, so a request from another site is told apart and refused.
+        origin = self.headers.get("Origin")
+        if origin is not None and urlsplit(origin).netloc != self.headers.get("Host", ""):
+            return self._json({"error": "request from another site refused"}, 403)
+        source = self.server.lookup(query.get("source", [""])[0])
+        if source is None:
+            return self._json({"error": "unknown source"}, 404)
+        if Path(source["path"]) in self.server.synthetic:
+            return self._json({"error": "the demo's score cannot be reset"}, 400)
+        try:
+            removed = reset_score(source["path"])
+        except OSError as e:
+            return self._json({"error": f"a test report could not be deleted: {e}"}, 500)
+        self._json({**read_score(source["path"], source["id"]), "removed": removed})
+
+    def _shot(self, query: Dict[str, List[str]]):
+        source = self.server.lookup(query.get("source", [""])[0])
+        if source is None:
+            return self._json({"error": "unknown source"}, 404)
+        path = shot_path(source["path"], query.get("path", [""])[0])
+        try:
+            body = path.read_bytes() if path else None
+        except OSError:
+            body = None
+        if body is None:
+            return self._json({"error": "no such screenshot"}, 404)
+        self._send(200, SHOT_TYPES[path.suffix.lower()], body)
 
     def _static(self, name: str):
         ctype = STATIC_FILES.get(name)       # whitelist: nothing else on disk is reachable
@@ -195,6 +281,7 @@ class DashboardServer(ThreadingHTTPServer):
         super().__init__(address, Handler)
         self.roots = [Path(r) for r in roots]
         self._sources: Dict[str, Dict[str, Any]] = {}
+        self.synthetic: set = set()          # resolved folders that hold a demo, not a real run
 
     def refresh(self) -> List[Dict[str, Any]]:
         sources = discover(self.roots)

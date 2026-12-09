@@ -184,6 +184,7 @@ class BedrockLanguageModel(LanguageModel):
         self.model_name = model_name
         self.temperature = 0.0
         self.max_tokens = 6000
+        self.stop_sequences = ["</tool_call>"]   # the agent's tool-call protocol; one-shot mode clears it
         self.usage = Usage(model_name, pricing)
         self._last_latency_ms = 0.0
         self.cache = (os.getenv(BEDROCK_CACHE_ENV, "") == "1") if cache is None else bool(cache)
@@ -202,7 +203,7 @@ class BedrockLanguageModel(LanguageModel):
             raise ImportError("boto3 package not installed. Install with: pip install boto3")
         os.environ["AWS_BEARER_TOKEN_BEDROCK"] = self.api_key
         self.client = boto3.client(
-            "bedrock-runtime", region_name="us-east-1", config=Config(read_timeout=300)
+            "bedrock-runtime", region_name="us-east-1", config=Config(connect_timeout=10, read_timeout=180, retries={"max_attempts": 1})
         )
 
     def generate(self, messages: List[Dict[str, Any]]) -> str:
@@ -247,7 +248,8 @@ class BedrockLanguageModel(LanguageModel):
             }
             if system:
                 request["system"] = system
-            request["inferenceConfig"]["stopSequences"] = ["</tool_call>"]
+            if self.stop_sequences:
+                request["inferenceConfig"]["stopSequences"] = list(self.stop_sequences)
             response = self._converse_with_backoff(request)
             u = response.get("usage", {}) or {}
             # Converse reports cached tokens apart from inputTokens; Usage wants the whole prompt.
@@ -287,7 +289,8 @@ class BedrockLanguageModel(LanguageModel):
                 msg = str(e)
                 code = getattr(e, "response", {}).get("Error", {}).get("Code", "") if hasattr(e, "response") else ""
                 retryable = code in ("ThrottlingException", "TooManyRequestsException", "ServiceUnavailableException",
-                                     "ModelNotReadyException", "InternalServerException") or "Throttling" in msg
+                                     "ModelNotReadyException", "InternalServerException") or "Throttling" in msg \
+                    or "Could not connect" in msg or "Read timeout" in msg or "Connection" in type(e).__name__
                 if "per day" in msg or not retryable or attempt == self.MAX_RETRIES:
                     raise
                 time.sleep(delay)

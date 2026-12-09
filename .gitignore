@@ -7,3 +7,5 @@ node_modules/
 .venv/
 *.pyc
 experiments/runs/
+experiments/samples/
+test-results/

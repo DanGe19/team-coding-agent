@@ -58,7 +58,7 @@ Quick look at any folder: `python -m waa.events targets/chat_room` (add `--follo
 ### Team
 | type | data |
 |---|---|
-| `review_verdict` | `verdict: "APPROVE" \| "REJECT"`, `summary`, `issues: [{severity, where, what, how_to_fix}]` |
+| `review_verdict` | `verdict: "APPROVE" \| "REJECT"`, `summary`, `issues: [{severity, where, what, how_to_fix}]`; reviewer v2 adds `checks: [{rule, method, result: "pass" \| "fail", evidence}]`, and `malformed: true` when no verdict was returned |
 
 ### Extension points (not emitted yet; reserved for your features)
 | type | intended data |
