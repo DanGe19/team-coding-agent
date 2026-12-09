@@ -208,6 +208,7 @@ input[type="range"], input[type="checkbox"] { accent-color: var(--series-1); }
 .events.hide-test .ev[data-group="test"],
 .events.hide-team .ev[data-group="team"],
 .events.hide-run .ev[data-group="run"],
+.events.hide-vision .ev[data-group="vision"],
 .events.hide-other .ev[data-group="other"],
 .events.only-problems .ev:not([data-problem]) { display: none; }
 @media (max-width: 700px) {

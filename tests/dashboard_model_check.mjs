@@ -155,7 +155,7 @@ const usage = { input_tokens: 100, output_tokens: 10, cost_usd: 0.5 };
     ev('screenshot', 'coder', { path: 'a.png' })]);
   assert.deepEqual([s.memory.used, s.memory.retrievals[0].lessons.length, s.memory.stored[0].text], [true, 0, 'plain']);
   assert.match(describe(ev('memory_retrieved', 'agent', { lessons: [] })), /^No lessons/);
-  assert.equal(groupOf('screenshot'), 'other');
+  assert.deepEqual(['screenshot', 'visual_check', 'memory_stored', 'a_type_added_later'].map(groupOf), ['vision', 'vision', 'other', 'other']);
   assert.equal(summarize([]).memory.used, false);
 }
 

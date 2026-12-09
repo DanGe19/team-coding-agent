@@ -10,10 +10,11 @@ const GROUPS = {
   team_start: 'team', team_end: 'team', plan_created: 'team',
   task_start: 'team', task_end: 'team', review_verdict: 'team',
   run_start: 'run', run_end: 'run',
+  screenshot: 'vision', visual_check: 'vision',
 };
 
 /** Timeline filter group of an event type. Types without a group of their own
- *  (memory_*, screenshot, visual_check, anything added later) land in "other" and still show. */
+ *  (memory_*, anything added later) land in "other" and still show. */
 export function groupOf(type) {
   return GROUPS[type] || 'other';
 }
