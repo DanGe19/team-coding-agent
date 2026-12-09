@@ -717,6 +717,12 @@ function renderScore(s) {
       return el.replaceChildren(h('p', { class: 'hint' },
         'Not scored yet. The demo writes a made-up score when its team run ends.'));
     }
+    if (view.state === 'unscored' && !view.app && s.finished && latest) {
+      // A sample run keeps only .waa/. The scorer finds no test runner there and runs nothing.
+      return el.replaceChildren(h('p', { class: 'hint' },
+        'Nothing to score here. This folder has the record of the run, but not the app the agent built '
+        + '(there is no package.json), so the tests cannot run.'));
+    }
     if (view.state === 'unscored') {
       return el.replaceChildren(
         h('p', { class: 'hint' }, s.finished && latest

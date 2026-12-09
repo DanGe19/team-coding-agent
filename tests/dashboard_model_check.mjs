@@ -287,7 +287,8 @@ assert.equal(modelLabel(summarize([])), null);                 // nothing named 
   assert.equal(scoreView(score, score.scored_at + 1).stale, true);   // an event after scoring: out of date
   assert.equal(scoreView(score, null).stale, false);
   assert.deepEqual(scoreView(null), { state: 'loading' });
-  assert.deepEqual(scoreView({ scored: false, command: 'python x' }), { state: 'unscored', command: 'python x', synthetic: false });
+  assert.deepEqual(scoreView({ scored: false, command: 'python x' }), { state: 'unscored', command: 'python x', synthetic: false, app: true });
+  assert.equal(scoreView({ scored: false, command: 'python x', app: false }).app, false);   // a record without the app
   assert.equal(scoreView({ ...score, synthetic: true }).synthetic, true);
 
   // a test file that could not load, and a kind of test that never ran, are not a clean pass

@@ -14,6 +14,8 @@ for the visual defect of a vision task (vbug_*). The runner counts them apart fr
 hidden tests, so they are a set of their own here. A folder without them has no such report.
 
 read_score() turns those files into the small summary the page draws. It only reads.
+It also says whether the folder holds an app (`app`): a folder with no package.json, such
+as a sample run that keeps only `.waa/`, has no test runner, so the scorer runs nothing there.
 reset_score() deletes those report files, and nothing else, so the folder reads as not scored.
 Counts follow run_jest() / run_playwright() in run_experiments.py, so they agree with
 results.csv. One thing is added: a test file that could not even load counts as 0 passed
@@ -193,7 +195,8 @@ def read_score(working_dir: Path, label: Optional[str] = None, hidden_root: Path
     working_dir = Path(working_dir)
     tests_dir = working_dir / "tests"
     out: Dict[str, Any] = {"scored": False, "scored_at": None, "sets": [],
-                           "command": score_command(working_dir, label or str(working_dir), hidden_root)}
+                           "command": score_command(working_dir, label or str(working_dir), hidden_root),
+                           "app": (working_dir / "package.json").is_file()}
     times: List[float] = []
     for which in SETS:
         parts = []

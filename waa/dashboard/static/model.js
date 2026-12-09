@@ -61,11 +61,12 @@ const SCORE_SETS = {
  * What the Final score card says. `score` is the server's /api/score answer for the folder
  * (null while it loads) and `lastEventMs` the time of the folder's newest event. Scoring
  * happens after a run, so a score older than the newest event describes an earlier state
- * of the folder: it is still shown, marked `stale`.
+ * of the folder: it is still shown, marked `stale`. `app` is false when the folder holds no
+ * app (no package.json), so the scoring command would run nothing there.
  */
 export function scoreView(score, lastEventMs = null) {
   if (!score) return { state: 'loading' };
-  if (!score.scored) return { state: 'unscored', command: score.command, synthetic: !!score.synthetic };
+  if (!score.scored) return { state: 'unscored', command: score.command, synthetic: !!score.synthetic, app: score.app !== false };
   const sets = score.sets.map((set) => ({
     set: set.set,
     label: (SCORE_SETS[set.set] || SCORE_SETS.visible)[0],

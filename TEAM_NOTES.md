@@ -106,12 +106,15 @@ What the page shows for each feature:
 python experiments/evaluate_dir.py experiments/runs/kanban-live kanban   # task name needed: the folder is not named kanban__...
 ```
 Either one leaves the test runners' reports in the run folder (`.waa/jest_report_{visible,hidden}.json`,
-`.waa/pw_report_{visible,hidden}.json`). The dashboard only reads those four files; it never runs a test, and
-scoring writes no events. The card picks the score up within a few seconds, and its counts are the ones in
-`results.csv`. Three cases it points out:
+`.waa/pw_report_{visible,hidden}.json`, and `.waa/pw_report_visual.json` for a vision task). The dashboard
+only reads those files; it never runs a test, and scoring writes no events. The card picks the score up
+within a few seconds, and its counts are the ones in `results.csv`. Four cases it points out:
 
 - *Not scored yet*: the card shows the exact command for that folder. Score while no agent is running: the
   scorer uses port 3000 and stops other `node index.js` servers.
+- *Nothing to score*: the folder has the record of a run but not the app (no `package.json`), as the
+  sample runs in `experiments/samples/` do. The card says so and shows no command, since the scorer would
+  run nothing there.
 - *Out of date*: the folder has events newer than the score (the agent ran there again).
 - *A test file could not run* (for example the app fails to load): the runner counts that as 0 passed and
   0 failed, so the card says so and gives the reason.
