@@ -11,13 +11,15 @@ each one separately against executable tests:
 |---|---|---|
 | **Team mode** — planner / coder / reviewer; the reviewer can reject work | Jingyang | implemented, under evaluation |
 | **Vision loop** — screenshot the app, fix visual defects | Weichao | planned |
-| **Long-term memory** — lessons stored after each run, retrieved for new tasks | Kaicheng | implemented, not yet evaluated |
+| **Long-term memory** — lessons stored after each run, retrieved for new tasks | Kaicheng | implemented; learning curve in [docs/MEMORY_RESULTS.md](docs/MEMORY_RESULTS.md) |
 | **Mission control** — live dashboard of agent actions, cost and tests; replay | Jung | live view + replay; shows reviewer v2 checks, per-role models, one-shot runs, memory lessons, vision reviews with their screenshots, and the final hidden-test score |
 
 Everything plugs into one **event stream** (`.waa/events.jsonl`, see [docs/EVENTS.md](docs/EVENTS.md)),
 so the features integrate without touching each other's code.
 
 > **Results so far:** [docs/RESULTS.md](docs/RESULTS.md) — single agent vs team on six benchmarks, cost-matched Haiku arms, reviewer v2.
+>
+> **Long-term memory:** [docs/MEMORY_RESULTS.md](docs/MEMORY_RESULTS.md) — learning curve over five tasks, memory on vs off.
 
 ## Repository map
 

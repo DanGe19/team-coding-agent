@@ -171,3 +171,108 @@
 [10:06:45] === order_flow__team_v2__r2 ===
 [10:12:07]   -> visible 11/0 hidden 25/2 tokens=1286716 cost~$4.19832 rejects=0 311.9s
 [10:12:07] all done
+[11:34:52] memory curve: 20 runs planned, 0 already done
+[11:34:52] === kanban__baseline__r1 ===
+[11:36:22]   -> visible 8/0 hidden 15/0 tokens=418637 cost~$1.340307 rejects=0 82.5s
+[11:36:22] === pixel_board__baseline__r1 ===
+[11:38:21]   -> visible 8/0 hidden 15/0 tokens=723005 cost~$2.321343 rejects=0 109.7s
+[11:38:21] === park_waits__baseline__r1 ===
+[11:40:13]   -> visible 8/0 hidden 17/0 tokens=614827 cost~$1.991625 rejects=0 104.6s
+[11:40:13] === order_flow__baseline__r1 ===
+[11:42:15]   -> visible 11/0 hidden 26/1 tokens=701278 cost~$2.242494 rejects=0 113.3s
+[11:42:15] === room_booking__baseline__r1 ===
+[11:45:20]   -> visible 8/0 hidden 43/0 tokens=928163 cost~$3.100689 rejects=0 177.1s
+[11:45:20] === kanban__memory__r1 ===
+[11:46:47]   -> visible 8/0 hidden 15/0 tokens=357170 cost~$1.15911 rejects=0 80.1s
+[11:46:47] === pixel_board__memory__r1 ===
+[11:48:53]   -> visible 8/0 hidden 15/0 tokens=746737 cost~$2.405643 rejects=0 117.0s
+[11:48:53] === park_waits__memory__r1 ===
+[11:50:47]   -> visible 8/0 hidden 17/0 tokens=649830 cost~$2.095782 rejects=0 105.3s
+[11:50:47] === order_flow__memory__r1 ===
+[11:52:38]   -> visible 11/0 hidden 27/0 tokens=601818 cost~$1.930362 rejects=0 103.1s
+[11:52:38] === room_booking__memory__r1 ===
+[11:55:14]   -> visible 8/0 hidden 42/1 tokens=703087 cost~$2.356089 rejects=0 148.1s
+[11:55:14] === kanban__baseline__r2 ===
+[11:56:41]   -> visible 8/0 hidden 12/3 tokens=434976 cost~$1.391076 rejects=0 73.3s
+[11:56:41] === pixel_board__baseline__r2 ===
+[11:58:45]   -> visible 8/0 hidden 15/0 tokens=736462 cost~$2.36805 rejects=0 115.9s
+[11:58:45] === park_waits__baseline__r2 ===
+[12:00:40]   -> visible 8/0 hidden 17/0 tokens=679915 cost~$2.185965 rejects=0 106.5s
+[12:00:40] === order_flow__baseline__r2 ===
+[12:02:30]   -> visible 11/0 hidden 27/0 tokens=628799 cost~$2.020497 rejects=0 102.0s
+[12:02:30] === room_booking__baseline__r2 ===
+[12:07:43]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[12:07:43] stopping repeat 2 (baseline) at step 5; re-run to resume
+[12:07:43] === kanban__memory__r2 ===
+[12:07:46]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[12:07:46] stopping repeat 2 (memory) at step 1; re-run to resume
+[12:07:46] finished with failed runs
+[12:08:42] memory curve: 20 runs planned, 14 already done
+[12:08:42] === room_booking__baseline__r2 ===
+[12:08:45]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[12:08:45] stopping repeat 2 (baseline) at step 5; re-run to resume
+[12:08:45] === kanban__memory__r2 ===
+[12:08:47]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[12:08:47] stopping repeat 2 (memory) at step 1; re-run to resume
+[12:08:47] finished with failed runs
+[12:38:48] memory curve: 20 runs planned, 14 already done
+[12:38:48] === room_booking__baseline__r2 ===
+[12:40:41]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[12:40:41] stopping repeat 2 (baseline) at step 5; re-run to resume
+[12:40:41] === kanban__memory__r2 ===
+[12:40:44]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[12:40:44] stopping repeat 2 (memory) at step 1; re-run to resume
+[12:40:44] finished with failed runs
+[13:10:44] memory curve: 20 runs planned, 14 already done
+[13:10:44] === room_booking__baseline__r2 ===
+[13:12:34]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[13:12:34] stopping repeat 2 (baseline) at step 5; re-run to resume
+[13:12:34] === kanban__memory__r2 ===
+[13:12:39]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[13:12:39] stopping repeat 2 (memory) at step 1; re-run to resume
+[13:12:39] finished with failed runs
+[13:42:39] memory curve: 20 runs planned, 14 already done
+[13:42:39] === room_booking__baseline__r2 ===
+[13:44:54]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[13:44:54] stopping repeat 2 (baseline) at step 5; re-run to resume
+[13:44:54] === kanban__memory__r2 ===
+[13:44:59]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[13:44:59] stopping repeat 2 (memory) at step 1; re-run to resume
+[13:44:59] finished with failed runs
+[14:14:59] memory curve: 20 runs planned, 14 already done
+[14:14:59] === room_booking__baseline__r2 ===
+[14:17:16]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[14:17:16] stopping repeat 2 (baseline) at step 5; re-run to resume
+[14:17:16] === kanban__memory__r2 ===
+[14:17:20]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[14:17:20] stopping repeat 2 (memory) at step 1; re-run to resume
+[14:17:20] finished with failed runs
+[14:47:21] memory curve: 20 runs planned, 14 already done
+[14:47:21] === room_booking__baseline__r2 ===
+[14:49:12]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[14:49:12] stopping repeat 2 (baseline) at step 5; re-run to resume
+[14:49:12] === kanban__memory__r2 ===
+[14:49:19]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[14:49:19] stopping repeat 2 (memory) at step 1; re-run to resume
+[14:49:19] finished with failed runs
+[16:55:45] memory curve: 20 runs planned, 14 already done
+[16:55:45] === room_booking__baseline__r2 ===
+[16:59:08]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[16:59:08] stopping repeat 2 (baseline) at step 5; re-run to resume
+[16:59:08] === kanban__memory__r2 ===
+[16:59:13]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[16:59:13] stopping repeat 2 (memory) at step 1; re-run to resume
+[16:59:13] finished with failed runs
+[22:35:32] memory curve: 10 runs planned, 5 already done
+[22:35:32] === kanban__memory__r2 ===
+[22:36:58]   -> visible 8/0 hidden 15/0 tokens=376240 cost~$1.215828 rejects=0 79.5s
+[22:36:58] === pixel_board__memory__r2 ===
+[22:38:58]   -> visible 8/0 hidden 15/0 tokens=730689 cost~$2.349903 rejects=0 111.0s
+[22:38:58] === park_waits__memory__r2 ===
+[22:57:19]   -> visible 7/1 hidden 17/0 tokens=649841 cost~$2.106903 rejects=0 108.5s
+[22:57:19] === order_flow__memory__r2 ===
+[23:05:18]   -> visible 11/0 hidden 25/2 tokens=594626 cost~$1.916442 rejects=0 471.6s
+[23:05:18] === room_booking__memory__r2 ===
+[23:07:04]   -> FAILED: agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; 
+[23:07:04] stopping repeat 2 (memory) at step 5; re-run to resume
+[23:07:04] finished with failed runs

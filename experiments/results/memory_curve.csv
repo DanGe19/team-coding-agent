@@ -1,0 +1,36 @@
+step,run_name,target,setting,repeat,started,status,wall_sec,agent_exit_code,visible_passed,visible_failed,hidden_passed,hidden_failed,models,llm_calls,input_tokens,output_tokens,total_tokens,cost_usd,tool_calls,tool_errors,plan_tasks,review_rejects,review_rounds,notes,lessons_used,lessons_stored
+1,kanban__baseline__r1,kanban,baseline,1,2026-12-09T11:34:52,done,82.5,0,8,0,15,0,sonnet-4-6,29,411604,7033,418637,1.340307,28,0,0,0,0,,0,0
+2,pixel_board__baseline__r1,pixel_board,baseline,1,2026-12-09T11:36:22,done,109.7,0,8,0,15,0,sonnet-4-6,32,710311,12694,723005,2.321343,31,0,0,0,0,,0,0
+3,park_waits__baseline__r1,park_waits,baseline,1,2026-12-09T11:38:21,done,104.6,0,8,0,17,0,sonnet-4-6,28,602565,12262,614827,1.991625,27,0,0,0,0,,0,0
+4,order_flow__baseline__r1,order_flow,baseline,1,2026-12-09T11:40:13,done,113.3,0,11,0,26,1,sonnet-4-6,32,689723,11555,701278,2.242494,31,0,0,0,0,,0,0
+5,room_booking__baseline__r1,room_booking,baseline,1,2026-12-09T11:42:15,done,177.1,0,8,0,43,0,sonnet-4-6,31,901813,26350,928163,3.100689,28,0,0,0,0,,0,0
+1,kanban__memory__r1,kanban,memory,1,2026-12-09T11:45:20,done,80.1,0,8,0,15,0,sonnet-4-6,30,349870,7300,357170,1.15911,28,0,0,0,0,,0,2
+2,pixel_board__memory__r1,pixel_board,memory,1,2026-12-09T11:46:47,done,117.0,0,8,0,15,0,sonnet-4-6,31,732951,13786,746737,2.405643,29,0,0,0,0,,2,2
+3,park_waits__memory__r1,park_waits,memory,1,2026-12-09T11:48:53,done,105.3,0,8,0,17,0,sonnet-4-6,29,637639,12191,649830,2.095782,27,0,0,0,0,,4,1
+4,order_flow__memory__r1,order_flow,memory,1,2026-12-09T11:50:47,done,103.1,0,11,0,27,0,sonnet-4-6,29,591409,10409,601818,1.930362,27,0,0,0,0,,5,1
+5,room_booking__memory__r1,room_booking,memory,1,2026-12-09T11:52:38,done,148.1,0,8,0,42,1,sonnet-4-6,27,682518,20569,703087,2.356089,24,0,0,0,0,,5,1
+1,kanban__baseline__r2,kanban,baseline,2,2026-12-09T11:55:14,done,73.3,0,8,0,12,3,sonnet-4-6,30,427797,7179,434976,1.391076,29,0,0,0,0,,0,0
+2,pixel_board__baseline__r2,pixel_board,baseline,2,2026-12-09T11:56:41,done,115.9,0,8,0,15,0,sonnet-4-6,32,723240,13222,736462,2.36805,31,0,0,0,0,,0,0
+3,park_waits__baseline__r2,park_waits,baseline,2,2026-12-09T11:58:45,done,106.5,0,8,0,17,0,sonnet-4-6,30,667730,12185,679915,2.185965,29,0,0,0,0,,0,0
+4,order_flow__baseline__r2,order_flow,baseline,2,2026-12-09T12:00:40,done,102.0,0,11,0,27,0,sonnet-4-6,30,617624,11175,628799,2.020497,29,0,0,0,0,,0,0
+5,room_booking__baseline__r2,room_booking,baseline,2,2026-12-09T12:02:30,failed,312.2,1,,,,,sonnet-4-6,35,1221821,39355,1261176,4.255788,32,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; ,0,0
+1,kanban__memory__r2,kanban,memory,2,2026-12-09T12:07:43,failed,1.9,1,,,,,sonnet-4-6,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; ,0,0
+5,room_booking__baseline__r2,room_booking,baseline,2,2026-12-09T12:08:42,failed,1.9,1,,,,,sonnet-4-6,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; ,0,0
+1,kanban__memory__r2,kanban,memory,2,2026-12-09T12:08:45,failed,1.3,1,,,,,sonnet-4-6,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; ,0,0
+5,room_booking__baseline__r2,room_booking,baseline,2,2026-12-09T12:38:48,failed,112.0,1,,,,,sonnet-4-6,16,169430,18201,187631,0.781305,14,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; ,0,0
+1,kanban__memory__r2,kanban,memory,2,2026-12-09T12:40:41,failed,1.9,1,,,,,sonnet-4-6,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; ,0,0
+5,room_booking__baseline__r2,room_booking,baseline,2,2026-12-09T13:10:44,failed,109.0,1,,,,,sonnet-4-6,13,129737,18173,147910,0.661806,11,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; ,0,0
+1,kanban__memory__r2,kanban,memory,2,2026-12-09T13:12:34,failed,3.3,1,,,,,sonnet-4-6,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; ,0,0
+5,room_booking__baseline__r2,room_booking,baseline,2,2026-12-09T13:42:39,failed,134.0,1,,,,,sonnet-4-6,15,136360,23604,159964,0.76314,12,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; ,0,0
+1,kanban__memory__r2,kanban,memory,2,2026-12-09T13:44:54,failed,3.5,1,,,,,sonnet-4-6,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; ,0,0
+5,room_booking__baseline__r2,room_booking,baseline,2,2026-12-09T14:14:59,failed,135.3,1,,,,,sonnet-4-6,16,144880,24047,168927,0.795345,13,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; ,0,0
+1,kanban__memory__r2,kanban,memory,2,2026-12-09T14:17:16,failed,3.7,1,,,,,sonnet-4-6,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; ,0,0
+5,room_booking__baseline__r2,room_booking,baseline,2,2026-12-09T14:47:21,failed,110.4,1,,,,,sonnet-4-6,14,110304,18313,128617,0.605607,11,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; ,0,0
+1,kanban__memory__r2,kanban,memory,2,2026-12-09T14:49:12,failed,5.4,1,,,,,sonnet-4-6,1,3258,47,3305,0.010479,1,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; ,0,0
+5,room_booking__baseline__r2,room_booking,baseline,2,2026-12-09T16:55:45,failed,201.7,1,,,,,sonnet-4-6,28,823580,31296,854876,2.94018,25,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; ,0,0
+1,kanban__memory__r2,kanban,memory,2,2026-12-09T16:59:08,failed,3.9,1,,,,,sonnet-4-6,0,0,0,0,0.0,0,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; ,0,0
+1,kanban__memory__r2,kanban,memory,2,2026-12-09T22:35:32,done,79.5,0,8,0,15,0,sonnet-4-6,31,368981,7259,376240,1.215828,29,0,0,0,0,,0,2
+2,pixel_board__memory__r2,pixel_board,memory,2,2026-12-09T22:36:58,done,111.0,0,8,0,15,0,sonnet-4-6,33,717536,13153,730689,2.349903,31,0,0,0,0,,2,2
+3,park_waits__memory__r2,park_waits,memory,2,2026-12-09T22:38:58,done,108.5,0,7,1,17,0,sonnet-4-6,28,636726,13115,649841,2.106903,26,0,0,0,0,,4,2
+4,order_flow__memory__r2,order_flow,memory,2,2026-12-09T22:57:19,done,471.6,0,11,0,25,2,sonnet-4-6,29,583579,11047,594626,1.916442,27,0,0,0,0,,5,2
+5,room_booking__memory__r2,room_booking,memory,2,2026-12-09T23:05:18,failed,104.9,1,,,,,sonnet-4-6,15,143759,18105,161864,0.702852,13,0,0,0,0,agent exit 1; agent produced no run (see .waa/runner_stdout.log); evaluation skipped; ,5,0

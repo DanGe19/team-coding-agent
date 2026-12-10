@@ -1,0 +1,69 @@
+{
+  "lessons": [
+    {
+      "text": "Read all test files before writing any code; the test files reveal exact DOM selectors, API routes, and expected behaviors that must be matched precisely, saving costly rewrites.",
+      "scope": "general",
+      "tags": [
+        "testing",
+        "express",
+        "frontend",
+        "kanban"
+      ],
+      "source": "kanban__memory__r1",
+      "seen": 1,
+      "created": "2026-12-09T11:46:41"
+    },
+    {
+      "text": "When building a Kanban board, implement position renumbering (0,1,2,... with no gaps) after every move or delete operation, as tests commonly verify contiguous positions.",
+      "scope": "specific",
+      "tags": [
+        "kanban",
+        "cards",
+        "position",
+        "reorder"
+      ],
+      "source": "kanban__memory__r1",
+      "seen": 1,
+      "created": "2026-12-09T11:46:41"
+    },
+    {
+      "text": "When server-side state drives a thin-client UI, write the full server API (all routes, state machine, history logic) in one pass before writing any frontend code; the frontend shape falls directly out of the API responses, avoiding back-and-forth edits.",
+      "scope": "general",
+      "tags": [
+        "thin client",
+        "server state",
+        "API",
+        "express"
+      ],
+      "source": "pixel_board__memory__r1",
+      "seen": 1,
+      "created": "2026-12-09T11:48:45"
+    },
+    {
+      "text": "For flood-fill implementations, seed the queue with the start cell's current value (including null) and skip neighbours whose value differs from that seed value, not from the current painting color, to avoid infinite loops or wrong regions.",
+      "scope": "specific",
+      "tags": [
+        "flood fill",
+        "pixel board",
+        "paint",
+        "grid"
+      ],
+      "source": "pixel_board__memory__r1",
+      "seen": 1,
+      "created": "2026-12-09T11:48:45"
+    },
+    {
+      "text": "Write all static files (HTML, CSS, JS) in a single pass after the API is complete; the largest context enlargements came from writing public/style.css and public/script.js sequentially, each adding thousands of tokens to every subsequent call.",
+      "scope": "general",
+      "tags": [
+        "static files",
+        "frontend",
+        "express",
+        "public"
+      ],
+      "source": "park_waits__memory__r1",
+      "seen": 1,
+      "created": "2026-12-09T11:50:39"
+    }
+  ]
+}

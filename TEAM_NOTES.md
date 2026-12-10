@@ -154,7 +154,7 @@ in `.waa/config.json` (off by default; works with and without `--team`). Before 
 the instruction go into the system prompt. After a run, one extra LLM call turns a digest of `events.jsonl` (failures,
 reviewer rejections, steps that enlarged the context) into at most 5 new lessons. The store is one JSON file outside
 the working dir; open it to read, edit or delete lessons. `"learn": false` reads lessons without writing any.
-Code: `waa/memory.py`. Experiments: see experiments/README.md.
+Code: `waa/memory.py`. Experiments: see experiments/README.md; results: docs/MEMORY_RESULTS.md (`python experiments/plot_memory.py` redraws the charts).
 
 ## Benchmark tasks
 

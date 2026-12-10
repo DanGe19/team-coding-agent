@@ -1,0 +1,84 @@
+{
+  "lessons": [
+    {
+      "text": "Read both test files before writing any code; the UI test's required CSS classes and data attributes must be reflected exactly in the HTML template and JS rendering from the start, avoiding rewrites.",
+      "scope": "general",
+      "tags": [
+        "kanban",
+        "playwright",
+        "ui tests",
+        "html",
+        "css classes"
+      ],
+      "source": "kanban__memory__r2",
+      "seen": 1,
+      "created": "2026-12-09T22:36:52"
+    },
+    {
+      "text": "When building an in-memory REST API with positional ordering, implement renumbering (closing gaps in position after move/delete) as a shared helper called after every mutating operation to keep position values consistent.",
+      "scope": "specific",
+      "tags": [
+        "kanban",
+        "ordering",
+        "position",
+        "REST API",
+        "in-memory"
+      ],
+      "source": "kanban__memory__r2",
+      "seen": 1,
+      "created": "2026-12-09T22:36:52"
+    },
+    {
+      "text": "When the task says 'server-side state, thin client', read both test files first to identify every API endpoint, request shape, and response field before writing index.js, so the server contract is complete on the first write.",
+      "scope": "general",
+      "tags": [
+        "server-side state",
+        "REST API",
+        "thin client",
+        "Express"
+      ],
+      "source": "pixel_board__memory__r2",
+      "seen": 1,
+      "created": "2026-12-09T22:38:50"
+    },
+    {
+      "text": "For flood-fill implementations, use an iterative queue (BFS) rather than recursion to avoid stack overflow on large grids; check that the start cell's value equals the target value before queuing to handle the no-op case correctly.",
+      "scope": "specific",
+      "tags": [
+        "flood fill",
+        "pixel board",
+        "grid",
+        "BFS"
+      ],
+      "source": "pixel_board__memory__r2",
+      "seen": 1,
+      "created": "2026-12-09T22:38:50"
+    },
+    {
+      "text": "When all tests pass on the first supertest.run and playwright.run with no rewrites, the pattern that worked was: read both test files first, write all files in one pass (index.js, HTML, CSS, client JS), then run tests. Preserve this order strictly.",
+      "scope": "general",
+      "tags": [
+        "express",
+        "simulation",
+        "frontend",
+        "testing"
+      ],
+      "source": "park_waits__memory__r2",
+      "seen": 1,
+      "created": "2026-12-09T22:40:47"
+    },
+    {
+      "text": "For simulation apps with a tick loop, write the tick logic so each phase (decrement cycle, board riders, spawn wanderers, pick next ride) is a clearly separated block in a single function; this matches what API tests expect from a single POST /api/tick call and avoids ordering bugs.",
+      "scope": "specific",
+      "tags": [
+        "simulation",
+        "tick",
+        "state machine",
+        "express"
+      ],
+      "source": "park_waits__memory__r2",
+      "seen": 1,
+      "created": "2026-12-09T22:40:47"
+    }
+  ]
+}
