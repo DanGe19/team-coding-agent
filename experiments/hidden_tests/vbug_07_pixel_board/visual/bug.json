@@ -1,0 +1,13 @@
+{
+  "id": "vbug_07_pixel_board",
+  "name": "pixel_no_active_tool",
+  "app": "pixel_board",
+  "group": "not_anticipated",
+  "planted": true,
+  "defect": "Nothing on the page shows which tool and which colour are selected: the selected tool button, colour swatch and eraser look exactly like the others.",
+  "view": "pixel_board/editor",
+  "files": [
+    "public/style.css"
+  ],
+  "hidden_tests_failing_before_fix": []
+}

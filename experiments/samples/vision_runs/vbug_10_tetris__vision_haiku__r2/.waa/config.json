@@ -1,0 +1,28 @@
+{
+  "llm_type": "bedrock",
+  "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+  "max_turns": 60,
+  "playwright.timeout": 180,
+  "supertest.timeout": 120,
+  "protected_files": [
+    ".waa/agent.log",
+    ".waa/config.json",
+    ".waa/instruction.md",
+    ".waa/server.log",
+    "jest.config.js",
+    "tests/m1_core/ui.test.js",
+    "tests/m2_rules/ui.test.js",
+    "tests/m3_leaderboard/api.test.js",
+    "tests/m3_leaderboard/ui.test.js"
+  ],
+  "vision": {
+    "app": "tetris",
+    "enabled": true
+  },
+  "team": {
+    "enabled": false
+  },
+  "memory": {
+    "enabled": false
+  }
+}

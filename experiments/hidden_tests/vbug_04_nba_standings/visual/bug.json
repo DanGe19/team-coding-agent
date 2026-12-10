@@ -1,0 +1,13 @@
+{
+  "id": "vbug_04_nba_standings",
+  "name": "nba_tables_overflow",
+  "app": "nba_standings",
+  "group": "anticipated",
+  "planted": true,
+  "defect": "In an 800 px wide window the two conference tables stay side by side at 560 px each, so the West table runs off the right edge and the page scrolls sideways. At 1280 px it looks right.",
+  "view": "nba_standings/standings",
+  "files": [
+    "public/style.css"
+  ],
+  "hidden_tests_failing_before_fix": []
+}

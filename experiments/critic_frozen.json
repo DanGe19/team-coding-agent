@@ -1,0 +1,9 @@
+{
+  "version": "1af05d5d",
+  "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+  "frozen_on": "2026-12-04",
+  "about": "Critic prompts (waa/vision_critic.py PROMPTS), layout probe (waa/vision_probe.py PROBE_JS) and critic model, frozen after tuning on the dev set. critic_bench.py refuses to run bench pages with any other version.",
+  "dev_reviews": 24,
+  "dev_defect_pages_flagged": "10/12",
+  "dev_clean_pages_flagged": "0/12"
+}

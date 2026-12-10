@@ -1,0 +1,565 @@
+{
+  "park_waits": {
+    "spec": "targets/park_waits/.waa/instruction.md",
+    "views": [
+      {
+        "name": "board",
+        "path": "/?test=1",
+        "widths": [
+          1280,
+          800
+        ],
+        "setup": [
+          {
+            "method": "POST",
+            "path": "/api/reset",
+            "json": {
+              "seed": 42
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/guests",
+            "json": {
+              "count": 500
+            },
+            "repeat": 3
+          },
+          {
+            "method": "POST",
+            "path": "/api/tick",
+            "json": {
+              "n": 5
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/rides/werewolf/status",
+            "json": {
+              "status": "closed"
+            }
+          }
+        ],
+        "seeded": "Board view. Seed 42, 1500 guests, 5 ticks (time 09:05), Curse of the Werewolf closed. Waits in data order: 42, 17, 33, 18, 17, 29, 18, 13, 37, Closed, 45 min, so one ride is under 15 min, one is 45 min or more, and the rest are in between."
+      },
+      {
+        "name": "map",
+        "path": "/?test=1",
+        "widths": [
+          1280,
+          800
+        ],
+        "setup": [
+          {
+            "method": "POST",
+            "path": "/api/reset",
+            "json": {
+              "seed": 42
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/guests",
+            "json": {
+              "count": 500
+            },
+            "repeat": 3
+          },
+          {
+            "method": "POST",
+            "path": "/api/tick",
+            "json": {
+              "n": 5
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/rides/werewolf/status",
+            "json": {
+              "status": "closed"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "click": "#btn-view"
+          }
+        ],
+        "seeded": "Map view (after clicking #btn-view). Same data as the board: waits in data order 42, 17, 33, 18, 17, 29, 18, 13, 37, Closed, 45 min. Eleven markers are expected, spread over the map at the x/y positions in the ride table."
+      }
+    ]
+  },
+  "kanban": {
+    "spec": "targets/kanban/.waa/instruction.md",
+    "views": [
+      {
+        "name": "board",
+        "path": "/",
+        "widths": [
+          1280,
+          800
+        ],
+        "setup": [
+          {
+            "method": "DELETE",
+            "path": "/api/cards"
+          },
+          {
+            "method": "POST",
+            "path": "/api/cards",
+            "json": {
+              "title": "Write the project proposal",
+              "column": "todo"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/cards",
+            "json": {
+              "title": "Collect benchmark results for every task and setting before the meeting",
+              "column": "todo"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/cards",
+            "json": {
+              "title": "Book a room",
+              "column": "todo"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/cards",
+            "json": {
+              "title": "Review the pull request",
+              "column": "doing"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/cards",
+            "json": {
+              "title": "Fix the login page",
+              "column": "doing"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/cards",
+            "json": {
+              "title": "Set up the repository",
+              "column": "done"
+            }
+          }
+        ],
+        "seeded": "Six cards: three in todo (the second has a long title of about 70 characters), two in doing, one in done."
+      }
+    ]
+  },
+  "nba_standings": {
+    "spec": "targets/nba_standings/.waa/instruction.md",
+    "views": [
+      {
+        "name": "standings",
+        "path": "/",
+        "widths": [
+          1280,
+          800
+        ],
+        "setup": [
+          {
+            "method": "POST",
+            "path": "/api/import-sample"
+          }
+        ],
+        "seeded": "Standings view with the sample season imported (140 games): two conference tables, East and West, 15 teams each, with playoff, play-in and out zones."
+      },
+      {
+        "name": "team",
+        "path": "/",
+        "widths": [
+          1280
+        ],
+        "setup": [
+          {
+            "method": "POST",
+            "path": "/api/import-sample"
+          }
+        ],
+        "actions": [
+          {
+            "click": "#standings-east tr.team-row"
+          }
+        ],
+        "seeded": "Sample season imported, then the first East team row was clicked: the team panel (#team-panel) should show that team's name, record, roster and games."
+      },
+      {
+        "name": "players",
+        "path": "/",
+        "widths": [
+          1280,
+          800
+        ],
+        "setup": [
+          {
+            "method": "POST",
+            "path": "/api/import-sample"
+          }
+        ],
+        "actions": [
+          {
+            "click": "#tab-players"
+          },
+          {
+            "select": [
+              "#filter-position",
+              "PG"
+            ]
+          }
+        ],
+        "seeded": "Players view (after clicking #tab-players and choosing position PG in the position filter) with the sample season imported: the point guards sorted by points per game, the filter controls and the add-player form."
+      },
+      {
+        "name": "injuries",
+        "path": "/",
+        "widths": [
+          1280
+        ],
+        "setup": [
+          {
+            "method": "POST",
+            "path": "/api/import-sample"
+          }
+        ],
+        "actions": [
+          {
+            "click": "#tab-injuries"
+          }
+        ],
+        "seeded": "Injuries view (after clicking #tab-injuries) with the sample season imported: 3 injured players, 'out' rows before 'day-to-day' rows."
+      }
+    ]
+  },
+  "pixel_board": {
+    "spec": "targets/pixel_board/.waa/instruction.md",
+    "views": [
+      {
+        "name": "editor",
+        "path": "/",
+        "widths": [
+          1280,
+          800
+        ],
+        "setup": [
+          {
+            "method": "POST",
+            "path": "/api/reset"
+          },
+          {
+            "method": "POST",
+            "path": "/api/ops",
+            "json": {
+              "type": "row",
+              "y": 3,
+              "color": 2
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/ops",
+            "json": {
+              "type": "col",
+              "x": 12,
+              "color": 6
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/ops",
+            "json": {
+              "type": "fill",
+              "x": 0,
+              "y": 0,
+              "color": 5
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/ops",
+            "json": {
+              "type": "paint",
+              "x": 4,
+              "y": 9,
+              "color": 4
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/ops",
+            "json": {
+              "type": "paint",
+              "x": 5,
+              "y": 10,
+              "color": 0
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/ops",
+            "json": {
+              "type": "paint",
+              "x": 6,
+              "y": 11,
+              "color": 7
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/saves",
+            "json": {
+              "name": "sketch"
+            }
+          }
+        ],
+        "seeded": "Board after 6 operations: row 3 red, column 12 blue, the 12 x 3 area above the red row and left of the blue column filled green, single yellow, black and purple cells at (4,9), (5,10), (6,11); every other cell empty (checkerboard). One saved work named 'sketch'. Undo is available, redo is not; history shows 6 / 50. Paint tool and swatch 0 (black) are the active selections."
+      }
+    ]
+  },
+  "room_booking": {
+    "spec": "targets/room_booking/.waa/instruction.md",
+    "views": [
+      {
+        "name": "day",
+        "path": "/",
+        "widths": [
+          1000
+        ],
+        "setup": [
+          {
+            "method": "POST",
+            "path": "/api/reset"
+          },
+          {
+            "method": "POST",
+            "path": "/api/bookings",
+            "json": {
+              "roomId": "alpha",
+              "user": "ana",
+              "title": "Standup",
+              "date": "2026-03-02",
+              "start": "09:00",
+              "end": "09:30",
+              "attendees": 3
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/bookings",
+            "json": {
+              "roomId": "beta",
+              "user": "ben",
+              "title": "Design review",
+              "date": "2026-03-02",
+              "start": "10:00",
+              "end": "11:30",
+              "attendees": 6
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/bookings",
+            "json": {
+              "roomId": "gamma",
+              "user": "ana",
+              "title": "Sprint planning",
+              "date": "2026-03-02",
+              "start": "13:00",
+              "end": "15:00",
+              "attendees": 10
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/bookings",
+            "json": {
+              "roomId": "delta",
+              "user": "cho",
+              "title": "All hands",
+              "date": "2026-03-02",
+              "start": "16:00",
+              "end": "17:00",
+              "attendees": 18
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/rooms/beta/blackouts",
+            "json": {
+              "date": "2026-03-02",
+              "start": "14:00",
+              "end": "16:00",
+              "reason": "Maintenance"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "fill": [
+              "#date",
+              "2026-03-02"
+            ]
+          },
+          {
+            "fill": [
+              "#filter-user",
+              "ana"
+            ]
+          },
+          {
+            "press": "Enter"
+          }
+        ],
+        "seeded": "Day view for 2026-03-02 with four confirmed bookings: Alpha 09:00-09:30 'Standup' (ana), Beta 10:00-11:30 'Design review' (ben), Gamma 13:00-15:00 'Sprint planning' (ana), Delta 16:00-17:00 'All hands' (cho), and a blackout on Beta 14:00-16:00 'Maintenance'. Each block should start and end on the slot rows of its times. 'My bookings' is filtered to user ana (2 bookings).",
+        "now": "2026-03-02T12:00:00Z"
+      }
+    ]
+  },
+  "chat_room": {
+    "spec": "targets/chat_room/.waa/instruction.md",
+    "views": [
+      {
+        "name": "chat",
+        "path": "/",
+        "widths": [
+          1280
+        ],
+        "setup": [
+          {
+            "method": "DELETE",
+            "path": "/api/messages"
+          },
+          {
+            "method": "POST",
+            "path": "/api/message",
+            "json": {
+              "username": "Tom",
+              "text": "Hello everyone"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/message",
+            "json": {
+              "username": "Jerry",
+              "text": "Does anyone have the notes from Monday's lecture?"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/message",
+            "json": {
+              "username": "Jenny",
+              "text": "I can share mine after lunch"
+            }
+          }
+        ],
+        "seeded": "Three messages, from Tom, Jerry and Jenny, in that order. No username is stored in the browser, so none of them is the current user's."
+      }
+    ]
+  },
+  "tetris": {
+    "spec": "targets/tetris/.waa/instruction.md",
+    "views": [
+      {
+        "name": "game",
+        "path": "/?test=1",
+        "widths": [
+          1280
+        ],
+        "setup": [
+          {
+            "method": "DELETE",
+            "path": "/api/scores"
+          },
+          {
+            "method": "POST",
+            "path": "/api/score",
+            "json": {
+              "name": "Ada",
+              "score": 1200,
+              "lines": 12,
+              "level": 2
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/score",
+            "json": {
+              "name": "Lin",
+              "score": 400,
+              "lines": 4,
+              "level": 1
+            }
+          }
+        ],
+        "actions": [
+          {
+            "click": "#start-btn"
+          },
+          {
+            "wait_ms": 300
+          }
+        ],
+        "seeded": "Test mode (no automatic gravity), right after Start was pressed: a fresh game with score 0, an empty arena and one active piece that should be drawn on the board, plus the next-piece preview. Leaderboard has two entries: Ada 1200, Lin 400."
+      }
+    ]
+  },
+  "snake": {
+    "spec": "targets/snake/.waa/instruction.md",
+    "views": [
+      {
+        "name": "game",
+        "path": "/?test=1",
+        "widths": [
+          1280
+        ],
+        "setup": [
+          {
+            "method": "DELETE",
+            "path": "/api/scores"
+          },
+          {
+            "method": "POST",
+            "path": "/api/score",
+            "json": {
+              "name": "Ada",
+              "score": 42,
+              "length": 20,
+              "level": 4
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/api/score",
+            "json": {
+              "name": "Lin",
+              "score": 17,
+              "length": 12,
+              "level": 2
+            }
+          }
+        ],
+        "actions": [
+          {
+            "click": "#start-btn"
+          },
+          {
+            "wait_ms": 300
+          }
+        ],
+        "seeded": "Test mode (no automatic ticking), right after Start was pressed: a fresh game with score 0, a snake of length 4 in the middle of the arena heading right, and one apple. Leaderboard has two entries: Ada 42, Lin 17."
+      }
+    ]
+  }
+}

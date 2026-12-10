@@ -1,0 +1,15 @@
+{
+  "id": "vbug_09_room_booking",
+  "name": "room_booking_drift",
+  "app": "room_booking",
+  "group": "not_anticipated",
+  "planted": true,
+  "defect": "Booking and blackout blocks are drawn 12 px per 15 minutes on a grid whose rows are 14 px, so they sit too high and too short, more so later in the day: a 16:00-17:00 booking is drawn from about 14:50 to 15:45.",
+  "view": "room_booking/day",
+  "files": [
+    "public/app.js"
+  ],
+  "hidden_tests_failing_before_fix": [
+    "existing bookings and blackouts render in the right column with correct height"
+  ]
+}

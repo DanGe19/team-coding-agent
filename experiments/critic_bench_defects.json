@@ -1,0 +1,23 @@
+{
+  "about": "Planted defects for experiments/tools/critic_bench.py. Each is a patch applied to a copy of a reference app. set=dev: used while tuning the critic prompt and the probe, never reported as a result. set=bench: only run after both are frozen. group=anticipated: a kind of defect the layout probe was written to measure; group=not_anticipated: visible only in the picture. bugs: the visual-bug tasks (targets/vbug_*, built by experiments/tools/make_bugfix_targets.py) are bench pages too; the buggy target is captured as it is, and what the defect is comes from experiments/hidden_tests/<id>/visual/bug.json. Only the keywords for the 'defect named' column are kept here.",
+  "defects": [
+    {"id": "dev_kanban_title_invisible", "app": "kanban", "set": "dev", "group": "anticipated", "views": ["board"], "what": "card titles drawn in nearly the same colour as the card", "keywords": ["card.?title", "invisible", "unreadable", "contrast", "not visible", "cannot be read", "illegible"], "patches": [{"file": "public/style.css", "append": ".card-title{color:#fbfbfb}"}]},
+    {"id": "dev_nba_tabs_overlap", "app": "nba_standings", "set": "dev", "group": "anticipated", "views": ["standings"], "what": "the three tab buttons are pulled on top of each other", "keywords": ["tab", "overlap"], "patches": [{"file": "public/style.css", "append": "nav .tab{margin-left:-38px}"}]},
+    {"id": "dev_room_grid_overflow", "app": "room_booking", "set": "dev", "group": "anticipated", "views": ["day"], "what": "the day grid is forced wider than the 1000px window", "keywords": ["overflow", "off.?screen", "cut off", "scroll", "wider", "beyond"], "patches": [{"file": "public/style.css", "append": ".grid{min-width:1300px}"}]},
+    {"id": "dev_kanban_heading_clipped", "app": "kanban", "set": "dev", "group": "anticipated", "views": ["board"], "what": "column headings are cut off to a 9px strip", "keywords": ["cut off", "clip", "heading", "h2", "column (name|title|header)", "truncat"], "patches": [{"file": "public/style.css", "append": ".column h2{height:9px;overflow:hidden}"}]},
+    {"id": "dev_nba_zones_gone", "app": "nba_standings", "set": "dev", "group": "not_anticipated", "views": ["standings"], "what": "playoff / play-in / out zones all look the same and the separator lines are gone", "keywords": ["zone", "tint", "separator", "playoff", "play-in", "playin"], "patches": [{"file": "public/style.css", "append": ".zone-playoff,.zone-playin{background:#fff}.sep-6 td,.sep-10 td{border-bottom:1px solid #eef0f3}"}]},
+    {"id": "dev_room_headers_missing", "app": "room_booking", "set": "dev", "group": "not_anticipated", "views": ["day"], "what": "the room name and capacity above each column are not drawn", "keywords": ["room.?(name|head)", "header", "capacity", "column (name|label|title)"], "patches": [{"file": "public/style.css", "append": ".room-head{visibility:hidden}"}]}
+  ],
+  "bugs": {
+    "vbug_01_park_waits": {"keywords": ["marker"]},
+    "vbug_02_kanban": {"keywords": ["overlap", "cover", "on top of", "obscur", "behind", "under the"]},
+    "vbug_03_kanban": {"keywords": ["overflow", "off.?screen", "cut off", "scroll", "wider", "beyond", "outside", "runs? (off|past)", "third column", "done column"]},
+    "vbug_04_nba_standings": {"keywords": ["overflow", "off.?screen", "cut off", "scroll", "wider", "beyond", "outside", "runs? (off|past)", "west"]},
+    "vbug_05_chat_room": {"keywords": ["invisible", "unreadable", "contrast", "not visible", "cannot be read", "illegible", "same colou?r", "no (message )?text", "text is missing", "missing text"]},
+    "vbug_06_snake": {"keywords": ["squash", "stretch", "distort", "aspect", "not square", "rectang", "oval", "elongat", "flatten"]},
+    "vbug_07_pixel_board": {"keywords": ["active", "selected", "highlight", "which tool", "current tool", "selection"]},
+    "vbug_08_park_waits": {"keywords": ["legend", "green", "red", "colou?rs? .*(wrong|swap|revers|invert|mismatch|inconsistent|opposite)", "(wrong|swap|revers|invert|opposite).* colou?r"]},
+    "vbug_09_room_booking": {"keywords": ["align", "drift", "offset", "too (high|short|early)", "wrong (time|slot|row|position)", "line up", "mid-slot", "does not match", "do not match", "position"]},
+    "vbug_10_tetris": {"keywords": ["blank", "empty", "not (drawn|rendered|visible|shown)", "nothing", "no piece", "missing", "error"]}
+  }
+}

@@ -8,7 +8,7 @@ This file is the contract between the four features. Build against it; do not pa
 | Team (Jingyang) | writes `plan_created`, `task_*`, `review_verdict`; every role tags its events with `role`, `task_id`, `round` |
 | Dashboard (Jung) | `python -m waa.dashboard` tails the file from its own process for the live view and replay (`subscribe(cb)` only fires inside the emitting process) |
 | Memory (Kaicheng) | reads a finished run (`review_verdict`, `test_result`, `tool_result` with `ok:false`) to extract lessons; writes `memory_retrieved` / `memory_stored` |
-| Vision (Weichao) | writes `screenshot` / `visual_check` from the new tool |
+| Vision (Weichao) | the gate before `<terminate>` (`waa/vision_gate.py`) writes `screenshot` / `visual_check` |
 
 Quick look at any folder: `python -m waa.events targets/chat_room` (add `--follow` to tail live).
 
@@ -71,8 +71,8 @@ The lesson-writing call is also an ordinary `llm_response` with `role: "memory"`
 ### Extension points (not emitted yet; reserved for your features)
 | type | intended data |
 |---|---|
-| `screenshot` | `path`, `url`, `viewport` |
-| `visual_check` | `path`, `verdict`, `issues[]` |
+| `screenshot` | `path` (relative to the run folder, `.waa/shots/r<check>_<view>_<width>_<tile>.png`), `url`, `viewport`, `view`, `width`, `tile`, `tiles`, `check` |
+| `visual_check` | `check` (1 = before, last = after), `turn`, `verdict` (`pass` / `fail` / `error`), `rejected` (the agent was sent back), `issues[]` (`severity`, `view`, `selector`, `what`, `how_to_fix`), `shots[]`, `findings` (number of layout measurements), `usage` (the critic's tokens and cost for this check), `sec`, `error` when the check could not run |
 | `usage` | any usage snapshot |
 | `note` | anything |
 

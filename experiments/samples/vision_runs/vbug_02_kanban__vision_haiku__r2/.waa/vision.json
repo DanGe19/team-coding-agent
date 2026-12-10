@@ -1,0 +1,101 @@
+{
+  "enabled": true,
+  "mode": "both",
+  "max_rounds": 2,
+  "gate_fired": true,
+  "checks": 2,
+  "rounds": 1,
+  "errors": 0,
+  "issues_first": 1,
+  "issues_last": 0,
+  "first_verdict": "fail",
+  "final_verdict": "pass",
+  "usage": {
+    "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+    "cost_is_estimate": true,
+    "calls": 5,
+    "input_tokens": 14549,
+    "output_tokens": 3617,
+    "total_tokens": 18166,
+    "latency_ms": 23675.0,
+    "cost_usd": 0.032634,
+    "role": "vision",
+    "log": "vision",
+    "checks": 2,
+    "rounds": 1
+  },
+  "history": [
+    {
+      "check": 1,
+      "turn": 29,
+      "verdict": "fail",
+      "rejected": true,
+      "issues": [
+        {
+          "severity": "high",
+          "selector": ".card-title",
+          "what": "Card titles are hidden under action buttons at both 1280px and 800px widths. Measurements show text is covered by btn-left, btn-delete, and btn-up buttons at multiple sampled points on multiple cards.",
+          "how_to_fix": "Adjust the layout of card content and action buttons so they do not overlap. Either: (1) stack the title and buttons vertically instead of horizontally, (2) reduce button size, (3) adjust button positioning to not overlap the title area, or (4) use a layout that ensures the title has sufficient space and is not covered by any buttons.",
+          "view": "board"
+        }
+      ],
+      "shots": [
+        ".waa/shots/r1_board_1280_1.png",
+        ".waa/shots/r1_board_800_1.png"
+      ],
+      "findings": 4,
+      "usage": {
+        "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+        "cost_is_estimate": true,
+        "calls": 3,
+        "input_tokens": 8130,
+        "output_tokens": 1746,
+        "total_tokens": 9876,
+        "latency_ms": 12270.0,
+        "cost_usd": 0.01686
+      },
+      "problems": [],
+      "sec": 17.2
+    },
+    {
+      "check": 2,
+      "turn": 39,
+      "verdict": "pass",
+      "rejected": false,
+      "issues": [
+        {
+          "severity": "medium",
+          "selector": "card buttons",
+          "what": "Inspector notes describe an 'info (i)' button on cards, but the specification requires btn-left, btn-right, btn-up, btn-down, btn-edit, btn-delete. The 'info' button is not part of the specification and may be replacing one of the required buttons.",
+          "how_to_fix": "Verify that all six required buttons (left, right, up, down, edit, delete) are present on each card with the correct class names. Remove any non-specified buttons like 'info'.",
+          "view": "board"
+        },
+        {
+          "severity": "medium",
+          "selector": "card buttons (btn-left, btn-right, btn-up, btn-down)",
+          "what": "The specification requires that buttons making no sense are disabled (e.g., left on todo column, right on done column, up on first card, down on last card). The inspector could not determine if any buttons are disabled from visual appearance, suggesting they may not be visually disabled when they should be.",
+          "how_to_fix": "Ensure disabled buttons have a visually distinct appearance (e.g., reduced opacity, grayed out, or different cursor) so users can see which buttons are disabled. Apply the HTML disabled attribute and corresponding CSS styling.",
+          "view": "board"
+        }
+      ],
+      "shots": [
+        ".waa/shots/r2_board_1280_1.png",
+        ".waa/shots/r2_board_800_1.png",
+        ".waa/shots/r2_board_800_2.png"
+      ],
+      "findings": 0,
+      "usage": {
+        "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+        "cost_is_estimate": true,
+        "calls": 2,
+        "input_tokens": 6419,
+        "output_tokens": 1871,
+        "total_tokens": 8290,
+        "latency_ms": 11405.0,
+        "cost_usd": 0.015774
+      },
+      "problems": [],
+      "sec": 14.2
+    }
+  ]
+}

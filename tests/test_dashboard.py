@@ -200,7 +200,10 @@ class TestDashboard(unittest.TestCase):
             (hidden / task).mkdir(parents=True)
         self.assertEqual(read_score(self.run, "runs/kanban__team__r1", hidden),
                          {"scored": False, "scored_at": None, "sets": [],
-                          "command": "python experiments/evaluate_dir.py runs/kanban__team__r1"})
+                          "command": "python experiments/evaluate_dir.py runs/kanban__team__r1",
+                          "app": False})                         # only .waa/ so far: nothing the scorer could run
+        (self.run / "package.json").write_text("{}")
+        self.assertTrue(read_score(self.run, "runs/kanban__team__r1", hidden)["app"])
 
         tests = self.run / "tests"
         self.report("jest_report_hidden.json", {

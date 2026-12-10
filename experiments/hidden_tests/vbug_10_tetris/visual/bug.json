@@ -1,0 +1,13 @@
+{
+  "id": "vbug_10_tetris",
+  "name": "tetris_blank_board",
+  "app": "tetris",
+  "group": "not_anticipated",
+  "planted": false,
+  "defect": "Not planted: the HW3 agent's own build. With ?test=1 the board and the next-piece preview stay blank after Start (and after reset()), because the first frame throws before the game exists and the draw loop never runs again. Every provided test passes (21 UI, 5 API).",
+  "view": "tetris/game",
+  "files": [
+    "public/render.js"
+  ],
+  "hidden_tests_failing_before_fix": []
+}

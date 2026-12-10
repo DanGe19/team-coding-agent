@@ -1,0 +1,13 @@
+{
+  "id": "vbug_06_snake",
+  "name": "snake_squashed_board",
+  "app": "snake",
+  "group": "not_anticipated",
+  "planted": true,
+  "defect": "The 20 x 20 board is shown 480 px wide but only 360 px high, so every cell is a flat rectangle, the snake's segments are squashed and the round apple is an oval.",
+  "view": "snake/game",
+  "files": [
+    "public/style.css"
+  ],
+  "hidden_tests_failing_before_fix": []
+}

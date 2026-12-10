@@ -4,7 +4,7 @@ from typing import Dict, Any, List, Optional
 from pathlib import Path
 import json
 
-from .llm import LanguageModel, BedrockLanguageModel, MockLanguageModel, append_usage
+from .llm import LanguageModel, AnthropicLanguageModel, BedrockLanguageModel, MockLanguageModel, append_usage
 from .tool import ToolRegistry, Tool
 from .history import HistoryEntry, SystemPrompt, UserInstruction, LLMResponse, ToolCallResult
 from .logger import Logger
@@ -102,6 +102,7 @@ class Agent:
         self.round: Optional[int] = None
         self.events: Optional[EventLog] = None
         self.memory: Optional[Memory] = None
+        self.vision = None        # VisionGate, created on first use (see _vision_gate)
 
     # ------------------------------------------------------------------ setup
 
@@ -125,11 +126,15 @@ class Agent:
             api_key = self.config.get("api_key", os.getenv("AWS_BEARER_TOKEN_BEDROCK"))
             return BedrockLanguageModel(model_name=model_name, api_key=api_key,
                                         pricing=self.config.get("pricing"))
+        elif llm_type == "anthropic":
+            # The Claude API instead of Bedrock; the key comes from WAA_ANTHROPIC_API_KEY (see llm.py).
+            return AnthropicLanguageModel(model_name=self.config.get("model", "us.anthropic.claude-sonnet-4-6"),
+                                          pricing=self.config.get("pricing"))
         elif llm_type == "mock":
             responses = self.config.get("mock_responses")
             return MockLanguageModel(responses=responses)
         else:
-            raise ValueError(f"Unknown llm_type: {llm_type}. Use 'bedrock' or 'mock'.")
+            raise ValueError(f"Unknown llm_type: {llm_type}. Use 'bedrock', 'anthropic' or 'mock'.")
 
     def initialize_logger(self):
         if self._log_name:
@@ -398,6 +403,11 @@ playwright.init / playwright.run for UI tests). Read failures carefully and iter
                 response = self.query_llm(turn)
 
                 if response.is_termination():
+                    feedback = self._vision_gate(turn)
+                    if feedback:
+                        self.logger.log(f"VISION: review rejected the result, continuing after turn {turn}")
+                        self.history.append(UserInstruction(feedback))
+                        continue
                     terminated = True
                     self.logger.log_termination(turn, "Agent terminated")
                     break
@@ -434,6 +444,7 @@ playwright.init / playwright.run for UI tests). Read failures carefully and iter
         finally:
             self._cleanup()
             self._write_usage(turn, terminated)
+            self._write_vision_usage()
         if self.memory:
             self.memory.learn(self.working_dir, self.llm, self.events, self.logger)
 
@@ -454,6 +465,33 @@ playwright.init / playwright.run for UI tests). Read failures carefully and iter
         except Exception as e:
             if self.logger:
                 self.logger.log_warning(f"Could not write usage: {e}")
+
+    # ----------------------------------------------------------------- vision
+
+    def _vision_gate(self, turn: int) -> Optional[str]:
+        """Vision loop: before <terminate> is accepted, screenshots of the app are reviewed
+        (waa/vision_gate.py). Returns the review's issues as a message for the model when it has
+        to keep working, or None to let the run end. Only the plain single agent uses it; any
+        failure lets the run end as usual."""
+        if self.role is not None or not (self.config.get("vision") or {}).get("enabled"):
+            return None
+        try:
+            if self.vision is None:
+                from .vision_gate import VisionGate
+                self.vision = VisionGate(self.working_dir, self.config, emit=self.emit, log=self.logger.log)
+            return self.vision.check(turn, self.max_turns - turn)
+        except Exception as e:
+            self.logger.log_warning(f"Vision gate failed, ending the run without it: {e}")
+            return None
+
+    def _write_vision_usage(self):
+        """The critic's tokens go to .waa/usage.json as their own entry (role "vision")."""
+        if self.vision is None:
+            return
+        try:
+            self.vision.write_usage()
+        except Exception as e:
+            self.logger.log_warning(f"Could not write vision usage: {e}")
 
     def _cleanup(self):
         """Best effort: make sure no dev server is left running."""

@@ -66,6 +66,8 @@ def parse_args(argv=None):
     ap.add_argument("--agent-timeout", type=int, default=3600, help="seconds per agent run")
     ap.add_argument("--test-timeout", type=int, default=300)
     ap.add_argument("--model", default=None, help="override model id")
+    ap.add_argument("--backend", default="bedrock", choices=list(rx.BACKEND_KEYS),
+                    help="bedrock (AWS_BEARER_TOKEN_BEDROCK) or the Claude API (WAA_ANTHROPIC_API_KEY); same model")
     ap.add_argument("--dry-run", action="store_true", help="mock LLM, no tests; checks the pipeline")
     ap.add_argument("--no-tests", action="store_true", help="skip test evaluation")
     args = ap.parse_args(argv)
@@ -86,8 +88,9 @@ def parse_args(argv=None):
 
 def main(argv=None):
     args = parse_args(argv)
-    if not args.dry_run and not os.getenv("AWS_BEARER_TOKEN_BEDROCK"):
-        sys.exit("ERROR: AWS_BEARER_TOKEN_BEDROCK is not set (or use --dry-run)")
+    key_env = rx.BACKEND_KEYS[args.backend]
+    if not args.dry_run and not os.getenv(key_env):
+        sys.exit(f"ERROR: {key_env} is not set (or use --dry-run)")
     results_dir = Path(args.results_dir)
     stores = results_dir / "memory_stores"
     stores.mkdir(parents=True, exist_ok=True)
