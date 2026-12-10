@@ -311,7 +311,9 @@ def collect_metrics(run_dir: Path) -> Dict[str, Any]:
                          "tool_calls": 0, "tool_errors": 0, "plan_tasks": 0,
                          "review_rejects": 0, "review_rounds": 0, "turns": 0, "hit_turn_limit": "",
                          "gate_fired": "", "vision_rounds": "", "vision_issues": "", "vision_verdict": "",
-                         "vision_cost_usd": ""}
+                         "vision_cost_usd": "",
+                         # in results.jsonl only: results.csv keeps its original columns
+                         "lessons_used": 0, "lessons_stored": 0}
     usage_path = run_dir / ".waa" / "usage.json"
     if usage_path.exists():
         try:
@@ -340,6 +342,10 @@ def collect_metrics(run_dir: Path) -> Dict[str, Any]:
             m["tool_errors"] += 1
         elif t == "plan_created":
             m["plan_tasks"] = len(ev["data"].get("tasks", []))
+        elif t == "memory_retrieved":
+            m["lessons_used"] += len(ev["data"].get("lessons", []))
+        elif t == "memory_stored":
+            m["lessons_stored"] += len(ev["data"].get("lessons", []))
         elif t == "review_verdict":
             m["review_rounds"] += 1
             if ev["data"].get("verdict") == "REJECT":
@@ -417,6 +423,8 @@ def run_one(target: str, setting: str, repeat: int, args, log) -> Dict[str, Any]
     cfg = json.loads(cfg_path.read_text())
     for k, v in SETTINGS[setting].items():
         set_nested(cfg, k, v)
+    if cfg["memory"]["enabled"]:
+        cfg["memory"].update(store=str(Path(args.memory_store).resolve()), learn=args.memory_learn)
     if args.dry_run:
         cfg["llm_type"] = "mock"
         cfg["max_turns"] = 3
@@ -534,7 +542,14 @@ def main(argv=None):
     ap.add_argument("--dry-run", action="store_true", help="mock LLM, no tests; checks the pipeline")
     ap.add_argument("--no-tests", action="store_true", help="skip test evaluation")
     ap.add_argument("--force", action="store_true", help="redo runs already in results.csv")
+    ap.add_argument("--memory-store", default=str(ROOT / "experiments" / "memory" / "frozen.json"),
+                    help="lessons for settings with memory on; read-only, so repeats stay independent")
     args = ap.parse_args(argv)
+    args.memory_learn = False  # run_memory_curve.py is the experiment where the store grows
+
+    if any(SETTINGS[s]["memory.enabled"] for s in args.settings) and not Path(args.memory_store).exists():
+        ap.error(f"memory store {args.memory_store} not found; without lessons the run would just be a baseline. "
+                 "See 'Long-term memory' in experiments/README.md")
 
     results_dir = Path(args.results_dir)
     done = set() if args.force else existing_runs(results_dir / "results.csv")

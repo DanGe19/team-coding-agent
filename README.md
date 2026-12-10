@@ -11,23 +11,25 @@ each one separately against executable tests:
 |---|---|---|
 | **Team mode** — planner / coder / reviewer; the reviewer can reject work | Jingyang | implemented, under evaluation |
 | **Vision loop** — screenshot the app, fix visual defects | Weichao | implemented: a review gate before the agent may finish (`"vision": {"enabled": true}` in `.waa/config.json`, or the `vision` / `vision_haiku` settings of the runner), ten visual-bug tasks (`targets/vbug_*`, see [targets/README.md](targets/README.md)), sample runs in `experiments/samples/vision_runs/` |
-| **Long-term memory** — lessons stored after each run, retrieved for new tasks | Kaicheng | planned |
+| **Long-term memory** — lessons stored after each run, retrieved for new tasks | Kaicheng | implemented; learning curve in [docs/MEMORY_RESULTS.md](docs/MEMORY_RESULTS.md) |
 | **Mission control** — live dashboard of agent actions, cost and tests; replay | Jung | live view + replay; shows reviewer v2 checks, per-role models, one-shot runs, memory lessons, vision reviews with their screenshots, and the final hidden-test score |
 
 Everything plugs into one **event stream** (`.waa/events.jsonl`, see [docs/EVENTS.md](docs/EVENTS.md)),
 so the features integrate without touching each other's code.
 
 > **Results so far:** [docs/RESULTS.md](docs/RESULTS.md) — single agent vs team on six benchmarks, cost-matched Haiku arms, reviewer v2.
+>
+> **Long-term memory:** [docs/MEMORY_RESULTS.md](docs/MEMORY_RESULTS.md) — learning curve over five tasks, memory on vs off.
 
 ## Repository map
 
 ```
-waa/                 the agent (HW3 core + team.py, roles.py, events.py, usage tracking)
+waa/                 the agent (HW3 core + team.py, roles.py, events.py, memory.py, usage tracking)
                      + dashboard/ (mission control web page)
 targets/             benchmark tasks: chat_room, tetris, snake (HW3) + kanban, park_waits,
                      nba_standings, pixel_board (new, with hidden tests)  → targets/README.md
 experiments/         run_experiments.py (baseline vs features, repeats, hidden tests),
-                     summarize.py, evaluate_dir.py, hidden_tests/, reference/, results/
+                     run_memory_curve.py (learning curve), summarize.py, evaluate_dir.py, hidden_tests/, reference/, results/
 docs/                EVENTS.md (integration contract), hw3/ (original assignment, report, logs)
 scripts/             setup.sh, validate_reference.sh
 tests/               unit tests (mock LLM): HW3 tools, team mode, events, experiment pipeline

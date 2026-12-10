@@ -1,0 +1,30 @@
+{
+  "lessons": [
+    {
+      "text": "Read all test files before writing any code; the test files reveal exact DOM selectors, API routes, and expected behaviors that must be matched precisely, saving costly rewrites.",
+      "scope": "general",
+      "tags": [
+        "testing",
+        "express",
+        "frontend",
+        "kanban"
+      ],
+      "source": "kanban__memory__r1",
+      "seen": 1,
+      "created": "2026-12-09T11:46:41"
+    },
+    {
+      "text": "When building a Kanban board, implement position renumbering (0,1,2,... with no gaps) after every move or delete operation, as tests commonly verify contiguous positions.",
+      "scope": "specific",
+      "tags": [
+        "kanban",
+        "cards",
+        "position",
+        "reorder"
+      ],
+      "source": "kanban__memory__r1",
+      "seen": 1,
+      "created": "2026-12-09T11:46:41"
+    }
+  ]
+}
