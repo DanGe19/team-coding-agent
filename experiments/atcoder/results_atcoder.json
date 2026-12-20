@@ -1,0 +1,479 @@
+{
+ "single": {
+  "abc470_e": {
+   "status": "AC",
+   "time": "442 ms",
+   "lang": "cpython"
+  },
+  "abc470_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc470_g": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc471_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc471_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc471_g": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc472_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc472_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc472_g": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc473_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc473_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc473_g": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc474_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc474_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc474_g": {
+   "status": "WA 17/27",
+   "lang": "cpython"
+  },
+  "abc475_e": {
+   "status": "TLE 11/29",
+   "lang": "cpython"
+  },
+  "abc475_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc475_g": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc476_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc476_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc476_g": {
+   "status": "TLE 2/15",
+   "lang": "cpython"
+  },
+  "abc477_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc477_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc477_g": {
+   "status": "TLE 4/22",
+   "lang": "cpython"
+  },
+  "abc478_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc478_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc478_g": {
+   "status": "MLE 15/29",
+   "lang": "cpython"
+  },
+  "abc479_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc479_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc479_g": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc480_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc480_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc480_g": {
+   "status": "TLE 5/76",
+   "lang": "cpython"
+  },
+  "abc481_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc481_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc481_g": {
+   "status": "TLE 20/38",
+   "lang": "cpython"
+  },
+  "abc482_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc482_f": {
+   "status": "MLE 46/60",
+   "lang": "cpython"
+  },
+  "abc482_g": {
+   "status": "TLE 11/59",
+   "lang": "cpython"
+  },
+  "abc483_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc483_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc483_g": {
+   "status": "TLE 2/40",
+   "lang": "cpython"
+  },
+  "abc484_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc484_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc484_g": {
+   "status": "AC",
+   "lang": "cpython"
+  }
+ },
+ "team": {
+  "abc470_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc470_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc470_g": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc471_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc471_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc471_g": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc472_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc472_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc472_g": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc473_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc473_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc473_g": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc474_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc474_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc474_g": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc475_e": {
+   "status": "TLE",
+   "lang": "cpython"
+  },
+  "abc475_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc475_g": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc476_e": {
+   "status": "TLE 4/13",
+   "lang": "cpython"
+  },
+  "abc476_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc476_g": {
+   "status": "TLE 5/15",
+   "lang": "cpython"
+  },
+  "abc477_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc477_f": {
+   "status": "TLE 9/17",
+   "lang": "cpython"
+  },
+  "abc477_g": {
+   "status": "TLE 4/22",
+   "lang": "cpython"
+  },
+  "abc478_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc478_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc478_g": {
+   "status": "TLE 20/29",
+   "lang": "cpython"
+  },
+  "abc479_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc479_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc479_g": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc480_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc480_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc480_g": {
+   "status": "TLE 62/76",
+   "lang": "cpython"
+  },
+  "abc481_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc481_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc481_g": {
+   "status": "TLE 20/38",
+   "lang": "cpython"
+  },
+  "abc482_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc482_f": {
+   "status": "TLE 44/60",
+   "lang": "cpython"
+  },
+  "abc482_g": {
+   "status": "TLE 12/59",
+   "lang": "cpython"
+  },
+  "abc483_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc483_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc483_g": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc484_e": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc484_f": {
+   "status": "AC",
+   "lang": "cpython"
+  },
+  "abc484_g": {
+   "status": "AC",
+   "lang": "cpython"
+  }
+ },
+ "pypy": {
+  "single": {
+   "abc477_g": "TLE 4/22",
+   "abc478_g": "MLE 15/29",
+   "abc480_g": "AC",
+   "abc483_g": "TLE 2/40"
+  },
+  "team": {
+   "abc477_g": "AC",
+   "abc478_g": "AC",
+   "abc480_g": "AC",
+   "abc475_e": "TLE",
+   "abc476_e": "AC",
+   "abc482_g": "TLE 13/59"
+  }
+ },
+ "best": {
+  "single": {
+   "abc470_e": "AC",
+   "abc470_f": "AC",
+   "abc470_g": "AC",
+   "abc471_e": "AC",
+   "abc471_f": "AC",
+   "abc471_g": "AC",
+   "abc472_e": "AC",
+   "abc472_f": "AC",
+   "abc472_g": "AC",
+   "abc473_e": "AC",
+   "abc473_f": "AC",
+   "abc473_g": "AC",
+   "abc474_e": "AC",
+   "abc474_f": "AC",
+   "abc474_g": "WA 17/27",
+   "abc475_e": "TLE 11/29",
+   "abc475_f": "AC",
+   "abc475_g": "AC",
+   "abc476_e": "AC",
+   "abc476_f": "AC",
+   "abc476_g": "TLE 2/15",
+   "abc477_e": "AC",
+   "abc477_f": "AC",
+   "abc477_g": "TLE 4/22",
+   "abc478_e": "AC",
+   "abc478_f": "AC",
+   "abc478_g": "MLE 15/29",
+   "abc479_e": "AC",
+   "abc479_f": "AC",
+   "abc479_g": "AC",
+   "abc480_e": "AC",
+   "abc480_f": "AC",
+   "abc480_g": "AC (pypy)",
+   "abc481_e": "AC",
+   "abc481_f": "AC",
+   "abc481_g": "TLE 20/38",
+   "abc482_e": "AC",
+   "abc482_f": "MLE 46/60",
+   "abc482_g": "TLE 11/59",
+   "abc483_e": "AC",
+   "abc483_f": "AC",
+   "abc483_g": "TLE 2/40",
+   "abc484_e": "AC",
+   "abc484_f": "AC",
+   "abc484_g": "AC"
+  },
+  "team": {
+   "abc470_e": "AC",
+   "abc470_f": "AC",
+   "abc470_g": "AC",
+   "abc471_e": "AC",
+   "abc471_f": "AC",
+   "abc471_g": "AC",
+   "abc472_e": "AC",
+   "abc472_f": "AC",
+   "abc472_g": "AC",
+   "abc473_e": "AC",
+   "abc473_f": "AC",
+   "abc473_g": "AC",
+   "abc474_e": "AC",
+   "abc474_f": "AC",
+   "abc474_g": "AC",
+   "abc475_e": "TLE",
+   "abc475_f": "AC",
+   "abc475_g": "AC",
+   "abc476_e": "AC (pypy)",
+   "abc476_f": "AC",
+   "abc476_g": "TLE 5/15",
+   "abc477_e": "AC",
+   "abc477_f": "TLE 9/17",
+   "abc477_g": "AC (pypy)",
+   "abc478_e": "AC",
+   "abc478_f": "AC",
+   "abc478_g": "AC (pypy)",
+   "abc479_e": "AC",
+   "abc479_f": "AC",
+   "abc479_g": "AC",
+   "abc480_e": "AC",
+   "abc480_f": "AC",
+   "abc480_g": "AC (pypy)",
+   "abc481_e": "AC",
+   "abc481_f": "AC",
+   "abc481_g": "TLE 20/38",
+   "abc482_e": "AC",
+   "abc482_f": "TLE 44/60",
+   "abc482_g": "TLE 12/59",
+   "abc483_e": "AC",
+   "abc483_f": "AC",
+   "abc483_g": "AC",
+   "abc484_e": "AC",
+   "abc484_f": "AC",
+   "abc484_g": "AC"
+  }
+ }
+}
