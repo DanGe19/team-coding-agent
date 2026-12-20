@@ -1,0 +1,610 @@
+[
+{
+"pid": "abc470_e",
+"arm": "single",
+"libs": [
+"numpy"
+],
+"bytes": 2705
+},
+{
+"pid": "abc470_e",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 1367
+},
+{
+"pid": "abc470_f",
+"arm": "single",
+"libs": [],
+"bytes": 1554
+},
+{
+"pid": "abc470_f",
+"arm": "team",
+"libs": [],
+"bytes": 1273
+},
+{
+"pid": "abc470_g",
+"arm": "single",
+"libs": [],
+"bytes": 2132
+},
+{
+"pid": "abc470_g",
+"arm": "team",
+"libs": [],
+"bytes": 1718
+},
+{
+"pid": "abc471_e",
+"arm": "single",
+"libs": [],
+"bytes": 830
+},
+{
+"pid": "abc471_e",
+"arm": "team",
+"libs": [],
+"bytes": 784
+},
+{
+"pid": "abc471_f",
+"arm": "single",
+"libs": [],
+"bytes": 2439
+},
+{
+"pid": "abc471_f",
+"arm": "team",
+"libs": [],
+"bytes": 1272
+},
+{
+"pid": "abc471_g",
+"arm": "single",
+"libs": [
+"numpy"
+],
+"bytes": 2348
+},
+{
+"pid": "abc471_g",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 2134
+},
+{
+"pid": "abc472_e",
+"arm": "single",
+"libs": [],
+"bytes": 1503
+},
+{
+"pid": "abc472_e",
+"arm": "team",
+"libs": [],
+"bytes": 1536
+},
+{
+"pid": "abc472_f",
+"arm": "single",
+"libs": [],
+"bytes": 1490
+},
+{
+"pid": "abc472_f",
+"arm": "team",
+"libs": [],
+"bytes": 1390
+},
+{
+"pid": "abc472_g",
+"arm": "single",
+"libs": [],
+"bytes": 2674
+},
+{
+"pid": "abc472_g",
+"arm": "team",
+"libs": [],
+"bytes": 2261
+},
+{
+"pid": "abc473_e",
+"arm": "single",
+"libs": [],
+"bytes": 607
+},
+{
+"pid": "abc473_e",
+"arm": "team",
+"libs": [],
+"bytes": 408
+},
+{
+"pid": "abc473_f",
+"arm": "single",
+"libs": [],
+"bytes": 2251
+},
+{
+"pid": "abc473_f",
+"arm": "team",
+"libs": [],
+"bytes": 1956
+},
+{
+"pid": "abc473_g",
+"arm": "single",
+"libs": [
+"numpy"
+],
+"bytes": 2369
+},
+{
+"pid": "abc473_g",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 2391
+},
+{
+"pid": "abc474_e",
+"arm": "single",
+"libs": [],
+"bytes": 853
+},
+{
+"pid": "abc474_e",
+"arm": "team",
+"libs": [],
+"bytes": 759
+},
+{
+"pid": "abc474_f",
+"arm": "single",
+"libs": [],
+"bytes": 1228
+},
+{
+"pid": "abc474_f",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 1933
+},
+{
+"pid": "abc474_g",
+"arm": "single",
+"libs": [],
+"bytes": 2941
+},
+{
+"pid": "abc474_g",
+"arm": "team",
+"libs": [],
+"bytes": 2110
+},
+{
+"pid": "abc475_e",
+"arm": "single",
+"libs": [
+"numpy"
+],
+"bytes": 1865
+},
+{
+"pid": "abc475_e",
+"arm": "team",
+"libs": [],
+"bytes": 1090
+},
+{
+"pid": "abc475_f",
+"arm": "single",
+"libs": [
+"numpy"
+],
+"bytes": 1052
+},
+{
+"pid": "abc475_f",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 1685
+},
+{
+"pid": "abc475_g",
+"arm": "single",
+"libs": [],
+"bytes": 3011
+},
+{
+"pid": "abc475_g",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 4113
+},
+{
+"pid": "abc476_e",
+"arm": "single",
+"libs": [],
+"bytes": 1857
+},
+{
+"pid": "abc476_e",
+"arm": "team",
+"libs": [],
+"bytes": 1987
+},
+{
+"pid": "abc476_f",
+"arm": "single",
+"libs": [
+"numpy"
+],
+"bytes": 1917
+},
+{
+"pid": "abc476_f",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 1303
+},
+{
+"pid": "abc476_g",
+"arm": "single",
+"libs": [
+"numpy"
+],
+"bytes": 3066
+},
+{
+"pid": "abc476_g",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 1504
+},
+{
+"pid": "abc477_e",
+"arm": "single",
+"libs": [],
+"bytes": 2189
+},
+{
+"pid": "abc477_e",
+"arm": "team",
+"libs": [],
+"bytes": 1179
+},
+{
+"pid": "abc477_f",
+"arm": "single",
+"libs": [],
+"bytes": 2152
+},
+{
+"pid": "abc477_f",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 2432
+},
+{
+"pid": "abc477_g",
+"arm": "single",
+"libs": [],
+"bytes": 4571
+},
+{
+"pid": "abc477_g",
+"arm": "team",
+"libs": [],
+"bytes": 6114
+},
+{
+"pid": "abc478_e",
+"arm": "single",
+"libs": [],
+"bytes": 2183
+},
+{
+"pid": "abc478_e",
+"arm": "team",
+"libs": [],
+"bytes": 2748
+},
+{
+"pid": "abc478_f",
+"arm": "single",
+"libs": [],
+"bytes": 974
+},
+{
+"pid": "abc478_f",
+"arm": "team",
+"libs": [],
+"bytes": 530
+},
+{
+"pid": "abc478_g",
+"arm": "single",
+"libs": [],
+"bytes": 1577
+},
+{
+"pid": "abc478_g",
+"arm": "team",
+"libs": [],
+"bytes": 3006
+},
+{
+"pid": "abc479_e",
+"arm": "single",
+"libs": [],
+"bytes": 1602
+},
+{
+"pid": "abc479_e",
+"arm": "team",
+"libs": [],
+"bytes": 1908
+},
+{
+"pid": "abc479_f",
+"arm": "single",
+"libs": [],
+"bytes": 1304
+},
+{
+"pid": "abc479_f",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 1432
+},
+{
+"pid": "abc479_g",
+"arm": "single",
+"libs": [],
+"bytes": 1688
+},
+{
+"pid": "abc479_g",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 1509
+},
+{
+"pid": "abc480_e",
+"arm": "single",
+"libs": [
+"numpy"
+],
+"bytes": 1553
+},
+{
+"pid": "abc480_e",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 1291
+},
+{
+"pid": "abc480_f",
+"arm": "single",
+"libs": [
+"numpy"
+],
+"bytes": 1398
+},
+{
+"pid": "abc480_f",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 1306
+},
+{
+"pid": "abc480_g",
+"arm": "single",
+"libs": [],
+"bytes": 3439
+},
+{
+"pid": "abc480_g",
+"arm": "team",
+"libs": [],
+"bytes": 3701
+},
+{
+"pid": "abc481_e",
+"arm": "single",
+"libs": [],
+"bytes": 1516
+},
+{
+"pid": "abc481_e",
+"arm": "team",
+"libs": [],
+"bytes": 1666
+},
+{
+"pid": "abc481_f",
+"arm": "single",
+"libs": [],
+"bytes": 2021
+},
+{
+"pid": "abc481_f",
+"arm": "team",
+"libs": [],
+"bytes": 2077
+},
+{
+"pid": "abc481_g",
+"arm": "single",
+"libs": [
+"numpy"
+],
+"bytes": 2311
+},
+{
+"pid": "abc481_g",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 1725
+},
+{
+"pid": "abc482_e",
+"arm": "single",
+"libs": [],
+"bytes": 2202
+},
+{
+"pid": "abc482_e",
+"arm": "team",
+"libs": [],
+"bytes": 2498
+},
+{
+"pid": "abc482_f",
+"arm": "single",
+"libs": [
+"numpy"
+],
+"bytes": 4420
+},
+{
+"pid": "abc482_f",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 2439
+},
+{
+"pid": "abc482_g",
+"arm": "single",
+"libs": [
+"networkx"
+],
+"bytes": 1400
+},
+{
+"pid": "abc482_g",
+"arm": "team",
+"libs": [],
+"bytes": 3574
+},
+{
+"pid": "abc483_e",
+"arm": "single",
+"libs": [],
+"bytes": 1024
+},
+{
+"pid": "abc483_e",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 1025
+},
+{
+"pid": "abc483_f",
+"arm": "single",
+"libs": [
+"numpy"
+],
+"bytes": 3039
+},
+{
+"pid": "abc483_f",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 3161
+},
+{
+"pid": "abc483_g",
+"arm": "single",
+"libs": [],
+"bytes": 2355
+},
+{
+"pid": "abc483_g",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 2574
+},
+{
+"pid": "abc484_e",
+"arm": "single",
+"libs": [
+"numpy"
+],
+"bytes": 1134
+},
+{
+"pid": "abc484_e",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 1808
+},
+{
+"pid": "abc484_f",
+"arm": "single",
+"libs": [],
+"bytes": 1834
+},
+{
+"pid": "abc484_f",
+"arm": "team",
+"libs": [],
+"bytes": 2307
+},
+{
+"pid": "abc484_g",
+"arm": "single",
+"libs": [],
+"bytes": 2246
+},
+{
+"pid": "abc484_g",
+"arm": "team",
+"libs": [
+"numpy"
+],
+"bytes": 2495
+}
+]

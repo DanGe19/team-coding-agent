@@ -1,0 +1,181 @@
+{
+ "abc470": {
+  "date": "2026-08-08T21:00:00+09:00",
+  "tasks": {
+   "abc470_a": "Fizz",
+   "abc470_b": "Monocolor",
+   "abc470_c": "Inc, Dec, Xor",
+   "abc470_d": "Inverse and Swap",
+   "abc470_e": "Concentration",
+   "abc470_f": "Googol Swaps",
+   "abc470_g": "\u03a3\u0428X"
+  }
+ },
+ "abc471": {
+  "date": "2026-08-15T21:00:00+09:00",
+  "tasks": {
+   "abc471_a": "Nine or Nein",
+   "abc471_b": "Survey Tabulation",
+   "abc471_c": "Cookies and Greedy Takahashi",
+   "abc471_d": "Chargers",
+   "abc471_e": "Sum of Square of Sum",
+   "abc471_f": "Concat (maximize)",
+   "abc471_g": "Caeser Syllables"
+  }
+ },
+ "abc472": {
+  "date": "2026-08-22T21:00:00+09:00",
+  "tasks": {
+   "abc472_b": "Break a Stick",
+   "abc472_c": "On a Diet",
+   "abc472_d": "Bomber Mad",
+   "abc472_e": "Odd Cycle",
+   "abc472_f": "Centroid of a Slice",
+   "abc472_g": "Cascading Grid"
+  }
+ },
+ "abc473": {
+  "date": "2026-08-29T21:00:00+09:00",
+  "tasks": {
+   "abc473_a": "Second Half Sum",
+   "abc473_b": "Old Maid",
+   "abc473_c": "Change Schools",
+   "abc473_d": "Coefficient Stair",
+   "abc473_e": "K-Divisible Subarrays",
+   "abc473_f": "A/AB Insertion",
+   "abc473_g": "Wipeout"
+  }
+ },
+ "abc474": {
+  "date": "2026-09-06T13:10:00+09:00",
+  "tasks": {
+   "abc474_a": "Not X",
+   "abc474_b": "Exit Order",
+   "abc474_c": "Remove and Append",
+   "abc474_d": "Outweigh",
+   "abc474_e": "One Time Coupon",
+   "abc474_f": "Increment All Divisors",
+   "abc474_g": "LRUD Moving 2"
+  }
+ },
+ "abc475": {
+  "date": "2026-09-12T21:00:00+09:00",
+  "tasks": {
+   "abc475_a": "mnclr",
+   "abc475_b": "Change",
+   "abc475_c": "Walk the Line",
+   "abc475_d": "Alphametic Prime",
+   "abc475_e": "Quiz Competition: Qualifiers",
+   "abc475_f": "Rectangle Filling",
+   "abc475_g": "Has Many Divisors"
+  }
+ },
+ "abc476": {
+  "date": "2026-09-19T21:00:00+09:00",
+  "tasks": {
+   "abc476_a": "Appender",
+   "abc476_b": "Wild Card",
+   "abc476_c": "Third Largest Number",
+   "abc476_d": "Automat",
+   "abc476_e": "Min-Max Swap",
+   "abc476_f": "Chebyshev Cafe",
+   "abc476_g": "Increasing Popcount"
+  }
+ },
+ "abc477": {
+  "date": "2026-09-26T21:00:00+09:00",
+  "tasks": {
+   "abc477_a": "Traffic Light",
+   "abc477_b": "Standing Outliers",
+   "abc477_c": "Range Search Query",
+   "abc477_d": "Masking Tape",
+   "abc477_e": "Wheel Distance",
+   "abc477_f": "Count Cells in a Window",
+   "abc477_g": "Frequency Query on Tree"
+  }
+ },
+ "abc478": {
+  "date": "2026-10-03T21:00:00+09:00",
+  "tasks": {
+   "abc478_a": "Grapes",
+   "abc478_b": "Topping",
+   "abc478_c": "Sort Subarray",
+   "abc478_d": "Range Set Insertion Query",
+   "abc478_e": "lt and le",
+   "abc478_f": "Min-First Search",
+   "abc478_g": "Division Point Hull"
+  }
+ },
+ "abc479": {
+  "date": "2026-10-11T21:00:00+09:00",
+  "tasks": {
+   "abc479_a": "Odd Index Sum",
+   "abc479_b": "Longest Rainy Streak",
+   "abc479_c": "Bento Packing",
+   "abc479_d": "Back and Forth Distance",
+   "abc479_e": "Cut and Add",
+   "abc479_f": "Narrow Passage",
+   "abc479_g": "Tuning"
+  }
+ },
+ "abc480": {
+  "date": "2026-10-17T21:00:00+09:00",
+  "tasks": {
+   "abc480_a": "ADjacent",
+   "abc480_b": "Invalid Vote",
+   "abc480_c": "Self-Stopping Shower",
+   "abc480_d": "Concatenation of Prefixes",
+   "abc480_e": "Product-Bounded Arithmetic Sequences",
+   "abc480_f": "Cake Cutting",
+   "abc480_g": "Zonal Score Minimization"
+  }
+ },
+ "abc481": {
+  "date": "2026-10-24T21:00:00+09:00",
+  "tasks": {
+   "abc481_a": "Digits of A&#43;B",
+   "abc481_b": "Polyline",
+   "abc481_c": "Bank Accounts",
+   "abc481_d": "Autopilot",
+   "abc481_e": "Most Brilliant Starry Sky",
+   "abc481_f": "Evil Shortest Path",
+   "abc481_g": "Half-Baked"
+  }
+ },
+ "abc482": {
+  "date": "2026-10-31T21:00:00+09:00",
+  "tasks": {
+   "abc482_a": "Nigiri",
+   "abc482_b": "Blank Bingo",
+   "abc482_c": "Band Count",
+   "abc482_d": "Wannabe Zombie",
+   "abc482_e": "Diameter Endpoint Colors",
+   "abc482_f": "Mod M Divisor",
+   "abc482_g": "Degree Harmony 2"
+  }
+ },
+ "abc483": {
+  "date": "2026-11-07T21:00:00+09:00",
+  "tasks": {
+   "abc483_a": "Double-Sided Printing",
+   "abc483_b": "Flip Card Stack",
+   "abc483_c": "Second Choice Election",
+   "abc483_d": "Glitchy Robot",
+   "abc483_e": "Typo Pairs",
+   "abc483_f": "Sum of Mod of Linear",
+   "abc483_g": "Qualification"
+  }
+ },
+ "abc484": {
+  "date": "2026-11-14T21:00:00+09:00",
+  "tasks": {
+   "abc484_a": "Chocolate Bar Count",
+   "abc484_b": "Nineball",
+   "abc484_c": "Move One Card",
+   "abc484_d": "Move One Card Left",
+   "abc484_e": "Subsegment Sum Finder",
+   "abc484_f": "Make them monochrome",
+   "abc484_g": "Wildcard Construction"
+  }
+ }
+}

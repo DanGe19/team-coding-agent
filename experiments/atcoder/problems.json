@@ -1,0 +1,407 @@
+[
+ {
+  "id": "abc470_e",
+  "name": "Concentration",
+  "contest": "abc470",
+  "date": "2026-08-08T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 4085
+ },
+ {
+  "id": "abc470_f",
+  "name": "Googol Swaps",
+  "contest": "abc470",
+  "date": "2026-08-08T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 1350
+ },
+ {
+  "id": "abc470_g",
+  "name": "\u03a3\u0428X",
+  "contest": "abc470",
+  "date": "2026-08-08T21:00:00+09:00",
+  "tl": "3",
+  "n_samples": 3,
+  "chars": 2535
+ },
+ {
+  "id": "abc471_e",
+  "name": "Sum of Square of Sum",
+  "contest": "abc471",
+  "date": "2026-08-15T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 1291
+ },
+ {
+  "id": "abc471_f",
+  "name": "Concat (maximize)",
+  "contest": "abc471",
+  "date": "2026-08-15T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 1417
+ },
+ {
+  "id": "abc471_g",
+  "name": "Caeser Syllables",
+  "contest": "abc471",
+  "date": "2026-08-15T21:00:00+09:00",
+  "tl": "5",
+  "n_samples": 3,
+  "chars": 3609
+ },
+ {
+  "id": "abc472_e",
+  "name": "Odd Cycle",
+  "contest": "abc472",
+  "date": "2026-08-22T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 1,
+  "chars": 2121
+ },
+ {
+  "id": "abc472_f",
+  "name": "Centroid of a Slice",
+  "contest": "abc472",
+  "date": "2026-08-22T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 2,
+  "chars": 2868
+ },
+ {
+  "id": "abc472_g",
+  "name": "Cascading Grid",
+  "contest": "abc472",
+  "date": "2026-08-22T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 1774
+ },
+ {
+  "id": "abc473_e",
+  "name": "K-Divisible Subarrays",
+  "contest": "abc473",
+  "date": "2026-08-29T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 1745
+ },
+ {
+  "id": "abc473_f",
+  "name": "A/AB Insertion",
+  "contest": "abc473",
+  "date": "2026-08-29T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 1,
+  "chars": 3180
+ },
+ {
+  "id": "abc473_g",
+  "name": "Wipeout",
+  "contest": "abc473",
+  "date": "2026-08-29T21:00:00+09:00",
+  "tl": "3",
+  "n_samples": 3,
+  "chars": 4399
+ },
+ {
+  "id": "abc474_e",
+  "name": "One Time Coupon",
+  "contest": "abc474",
+  "date": "2026-09-06T13:10:00+09:00",
+  "tl": "2",
+  "n_samples": 1,
+  "chars": 1958
+ },
+ {
+  "id": "abc474_f",
+  "name": "Increment All Divisors",
+  "contest": "abc474",
+  "date": "2026-09-06T13:10:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 1359
+ },
+ {
+  "id": "abc474_g",
+  "name": "LRUD Moving 2",
+  "contest": "abc474",
+  "date": "2026-09-06T13:10:00+09:00",
+  "tl": "2",
+  "n_samples": 1,
+  "chars": 2250
+ },
+ {
+  "id": "abc475_e",
+  "name": "Quiz Competition: Qualifiers",
+  "contest": "abc475",
+  "date": "2026-09-12T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 3374
+ },
+ {
+  "id": "abc475_f",
+  "name": "Rectangle Filling",
+  "contest": "abc475",
+  "date": "2026-09-12T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 1745
+ },
+ {
+  "id": "abc475_g",
+  "name": "Has Many Divisors",
+  "contest": "abc475",
+  "date": "2026-09-12T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 1,
+  "chars": 1265
+ },
+ {
+  "id": "abc476_e",
+  "name": "Min-Max Swap",
+  "contest": "abc476",
+  "date": "2026-09-19T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 2,
+  "chars": 1666
+ },
+ {
+  "id": "abc476_f",
+  "name": "Chebyshev Cafe",
+  "contest": "abc476",
+  "date": "2026-09-19T21:00:00+09:00",
+  "tl": "3",
+  "n_samples": 3,
+  "chars": 4025
+ },
+ {
+  "id": "abc476_g",
+  "name": "Increasing Popcount",
+  "contest": "abc476",
+  "date": "2026-09-19T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 1,
+  "chars": 1839
+ },
+ {
+  "id": "abc477_e",
+  "name": "Wheel Distance",
+  "contest": "abc477",
+  "date": "2026-09-26T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 2,
+  "chars": 1755
+ },
+ {
+  "id": "abc477_f",
+  "name": "Count Cells in a Window",
+  "contest": "abc477",
+  "date": "2026-09-26T21:00:00+09:00",
+  "tl": "3",
+  "n_samples": 2,
+  "chars": 1808
+ },
+ {
+  "id": "abc477_g",
+  "name": "Frequency Query on Tree",
+  "contest": "abc477",
+  "date": "2026-09-26T21:00:00+09:00",
+  "tl": "3",
+  "n_samples": 2,
+  "chars": 1831
+ },
+ {
+  "id": "abc478_e",
+  "name": "lt and le",
+  "contest": "abc478",
+  "date": "2026-10-03T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 2271
+ },
+ {
+  "id": "abc478_f",
+  "name": "Min-First Search",
+  "contest": "abc478",
+  "date": "2026-10-03T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 1968
+ },
+ {
+  "id": "abc478_g",
+  "name": "Division Point Hull",
+  "contest": "abc478",
+  "date": "2026-10-03T21:00:00+09:00",
+  "tl": "4",
+  "n_samples": 3,
+  "chars": 1878
+ },
+ {
+  "id": "abc479_e",
+  "name": "Cut and Add",
+  "contest": "abc479",
+  "date": "2026-10-11T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 3227
+ },
+ {
+  "id": "abc479_f",
+  "name": "Narrow Passage",
+  "contest": "abc479",
+  "date": "2026-10-11T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 2479
+ },
+ {
+  "id": "abc479_g",
+  "name": "Tuning",
+  "contest": "abc479",
+  "date": "2026-10-11T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 1761
+ },
+ {
+  "id": "abc480_e",
+  "name": "Product-Bounded Arithmetic Sequences",
+  "contest": "abc480",
+  "date": "2026-10-17T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 2,
+  "chars": 912
+ },
+ {
+  "id": "abc480_f",
+  "name": "Cake Cutting",
+  "contest": "abc480",
+  "date": "2026-10-17T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 2,
+  "chars": 2734
+ },
+ {
+  "id": "abc480_g",
+  "name": "Zonal Score Minimization",
+  "contest": "abc480",
+  "date": "2026-10-17T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 1426
+ },
+ {
+  "id": "abc481_e",
+  "name": "Most Brilliant Starry Sky",
+  "contest": "abc481",
+  "date": "2026-10-24T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 1,
+  "chars": 1977
+ },
+ {
+  "id": "abc481_f",
+  "name": "Evil Shortest Path",
+  "contest": "abc481",
+  "date": "2026-10-24T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 2548
+ },
+ {
+  "id": "abc481_g",
+  "name": "Half-Baked",
+  "contest": "abc481",
+  "date": "2026-10-24T21:00:00+09:00",
+  "tl": "4",
+  "n_samples": 3,
+  "chars": 2325
+ },
+ {
+  "id": "abc482_e",
+  "name": "Diameter Endpoint Colors",
+  "contest": "abc482",
+  "date": "2026-10-31T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 1558
+ },
+ {
+  "id": "abc482_f",
+  "name": "Mod M Divisor",
+  "contest": "abc482",
+  "date": "2026-10-31T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 1160
+ },
+ {
+  "id": "abc482_g",
+  "name": "Degree Harmony 2",
+  "contest": "abc482",
+  "date": "2026-10-31T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 1,
+  "chars": 1892
+ },
+ {
+  "id": "abc483_e",
+  "name": "Typo Pairs",
+  "contest": "abc483",
+  "date": "2026-11-07T21:00:00+09:00",
+  "tl": "4",
+  "n_samples": 2,
+  "chars": 1616
+ },
+ {
+  "id": "abc483_f",
+  "name": "Sum of Mod of Linear",
+  "contest": "abc483",
+  "date": "2026-11-07T21:00:00+09:00",
+  "tl": "2.5",
+  "n_samples": 3,
+  "chars": 1823
+ },
+ {
+  "id": "abc483_g",
+  "name": "Qualification",
+  "contest": "abc483",
+  "date": "2026-11-07T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 1,
+  "chars": 2126
+ },
+ {
+  "id": "abc484_e",
+  "name": "Subsegment Sum Finder",
+  "contest": "abc484",
+  "date": "2026-11-14T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 1182
+ },
+ {
+  "id": "abc484_f",
+  "name": "Make them monochrome",
+  "contest": "abc484",
+  "date": "2026-11-14T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 1,
+  "chars": 1759
+ },
+ {
+  "id": "abc484_g",
+  "name": "Wildcard Construction",
+  "contest": "abc484",
+  "date": "2026-11-14T21:00:00+09:00",
+  "tl": "2",
+  "n_samples": 3,
+  "chars": 1920
+ }
+]
