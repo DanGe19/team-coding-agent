@@ -121,11 +121,11 @@ test('purchases: rows, receive button only for roles that may receive; receiving
   await expect(r1.locator('.supplier')).toHaveText('Acme');
   await expect(r1.locator('.status')).toHaveText('received');
   await expect(r1.locator('.lines')).toHaveText('2');
-  await expect(r1.locator('button.receive')).toHaveCount(0);
+  await expect(r1.locator('button.receive')).toBeHidden();                // received row: no usable button
   const r2 = page.locator('#purchase-orders .po-row[data-id="2"]');
-  await expect(r2.locator('button.receive')).toHaveCount(1);           // ava may receive
+  await expect(r2.locator('button.receive')).toBeVisible();            // ava may receive
   await page.locator('#user').selectOption('sam');
-  await expect(r2.locator('button.receive')).toHaveCount(0);           // sales may not
+  await expect(r2.locator('button.receive')).toBeHidden();             // sales may not (spec: hidden; not-rendered or hidden attr both ok)
   await page.locator('#user').selectOption('wes');
   await r2.locator('button.receive').click();
   await expect(r2.locator('.status')).toHaveText('received');
